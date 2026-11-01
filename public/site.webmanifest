@@ -1,0 +1,23 @@
+{
+  "name": "鈴音知春 · Until the Lilies Bloom",
+  "short_name": "鈴音知春",
+  "description": "李碩珉的舞台、聲音與照片日記。十八個開花階段，等待幸福歸來。",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#eef5fb",
+  "theme_color": "#b5cfe8",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "/assets/lilies-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
