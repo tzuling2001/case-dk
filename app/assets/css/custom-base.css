@@ -1,0 +1,31 @@
+/*
+ * 全域 base：Reset 不想要的 HTML 預設樣式
+ */
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  html,
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  input[type='search'],
+  input[type='number'] {
+    -webkit-appearance: none;
+  }
+
+  /*
+   * 只清滑鼠點擊外框；鍵盤 focus-visible 仍可見（WCAG 2.4.7）
+   */
+  *:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  *:focus-visible {
+    @apply outline outline-2 outline-offset-2;
+  }
+}

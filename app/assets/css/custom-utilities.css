@@ -1,0 +1,32 @@
+/*
+ * Tailwind 原生做不到的樣式（webkit／互動輔助）
+ * class 命名盡量與 Tailwind 一致
+ */
+
+@layer utilities {
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .no-drag {
+    -webkit-user-drag: none;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* 偵錯用 */
+  .debug {
+    outline: 1px solid red !important;
+  }
+
+  .debug * {
+    outline: 1px solid blue !important;
+  }
+}

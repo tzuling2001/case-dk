@@ -1,0 +1,7 @@
+/*
+ * 語意字級 utilities
+ * 現行站多半用 Tailwind 工具類；之後有設計 token 再往這裡加（對齊 abfund typography.css）
+ */
+
+@layer utilities {
+}
