@@ -96,6 +96,7 @@ module.exports = {
         transparent: 'transparent',
         black: '#000',
         white: '#fff',
+        ink: '#2d2d2d',
         pr: {
           'sup-light': '#E5EBFF',
           light: '#A8BBFF',
