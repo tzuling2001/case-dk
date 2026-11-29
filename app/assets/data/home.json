@@ -1,0 +1,25 @@
+{
+  "hero": {
+    "title": {
+      "start": "Until the Lilies",
+      "end": "Bloom"
+    },
+    "archive": "Dokyeom Archive",
+    "birthday": "1997.02.18",
+    "scrollLabel": "Scroll",
+    "video": {
+      "src": "/assets/hero/bg-video.mp4",
+      "poster": "/assets/hero/bg-video-poster.jpg"
+    },
+    "cards": [
+      {
+        "src": "/assets/hero/lilies.jpg",
+        "alt": "盛開的鈴蘭"
+      }
+    ],
+    "countdown": {
+      "target": "2028-03-07T00:00:00+09:00",
+      "label": "距離李碩珉預計退伍（2028 年 3 月 7 日）"
+    }
+  }
+}
