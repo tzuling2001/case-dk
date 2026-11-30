@@ -1,0 +1,79 @@
+<script setup>
+const NAV = [
+  { to: '/cms/milestones', label: '里程碑' },
+  { to: '/cms/covers', label: '翻唱' },
+  { to: '/cms/shared', label: '共用設定' },
+]
+
+const route = useRoute()
+
+function isActive(to) {
+  return route.path.startsWith(to)
+}
+</script>
+
+<template>
+  <div class="min-h-screen bg-[#fafafa] font-noto text-[#171717]">
+    <div class="flex">
+      <aside class="hidden w-56 flex-shrink-0 border-r border-[#d4d4d4] bg-white/80 backdrop-blur sm:block">
+        <div class="sticky top-0 flex h-screen flex-col justify-between px-4 py-6">
+          <div>
+            <NuxtLink to="/cms" class="block text-sm font-medium tracking-[0.04em] transition-opacity hover:opacity-70">
+              CMS · 時間軸
+            </NuxtLink>
+
+            <nav class="mt-6 flex flex-col gap-1 text-sm">
+              <NuxtLink
+                v-for="item in NAV"
+                :key="item.to"
+                :to="item.to"
+                class="px-3 py-2 transition-colors"
+                :class="isActive(item.to) ? 'bg-[#171717] text-white' : 'text-[#525252] hover:bg-[#f5f5f5]'"
+              >
+                {{ item.label }}
+              </NuxtLink>
+            </nav>
+          </div>
+
+          <div class="flex flex-col gap-2 text-sm">
+            <NuxtLink
+              to="/cms/milestones/new"
+              class="border border-[#171717] px-3 py-2 text-center transition-colors hover:bg-[#171717] hover:text-white"
+            >
+              新增里程碑
+            </NuxtLink>
+            <NuxtLink to="/" class="px-3 py-2 text-center text-[#525252] transition-opacity hover:opacity-70">
+              回前台
+            </NuxtLink>
+          </div>
+        </div>
+      </aside>
+
+      <div class="flex min-w-0 flex-1 flex-col">
+        <header class="border-b border-[#d4d4d4] bg-white/80 backdrop-blur sm:hidden">
+          <div class="flex items-center justify-between gap-4 px-4 py-4">
+            <NuxtLink to="/cms" class="text-sm font-medium tracking-[0.04em]">
+              CMS · 時間軸
+            </NuxtLink>
+            <NuxtLink to="/" class="text-sm text-[#525252]">回前台</NuxtLink>
+          </div>
+          <nav class="flex items-center gap-4 overflow-x-auto px-4 pb-3 text-xs text-[#525252]">
+            <NuxtLink
+              v-for="item in NAV"
+              :key="item.to"
+              :to="item.to"
+              class="whitespace-nowrap transition-opacity hover:opacity-70"
+              :class="isActive(item.to) ? 'font-medium text-[#171717]' : ''"
+            >
+              {{ item.label }}
+            </NuxtLink>
+          </nav>
+        </header>
+
+        <main class="flex-1 px-4 py-8 sm:px-8">
+          <slot />
+        </main>
+      </div>
+    </div>
+  </div>
+</template>
