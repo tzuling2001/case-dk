@@ -1,14 +1,9 @@
 <script setup>
-import { milestones, milestoneThumbs } from '../../data/index.js'
-
 const emit = defineEmits(['focus'])
 
-// 全部用比例，實際像素由焦點寬 focusW 推導
-const AXIS_X = 361 / 1163
-const AXIS_Y = 369 / 756
+// 卡片縮放與間距比例，實際像素由焦點寬 focusW 推導
 const FOCUS_W_OF_VIEW = 344 / 1163
 const FOCUS_ASPECT = 170 / 344
-const MARKER_Y_OF_FOCUS_H = 142 / 170
 
 const SIZE_RATIO = {
   focus: 1,
@@ -22,14 +17,6 @@ const LEFT_X_RATIO = [0, -167 / 344, -216 / 344, -323 / 344]
 const LEFT_Y_UP = -76 / 170
 const LEFT_Y_DOWN = 96 / 170
 const RIGHT_FIRST_OF_FOCUS = 172 / 344
-
-function thumb(record) {
-  const [, , title, , url, explicit] = record
-  if (explicit) return explicit
-  if (milestoneThumbs[title]) return milestoneThumbs[title]
-  const id = String(url).match(/(?:youtu\.be\/|youtube\.com\/watch\?[^#]*v=)([\w-]{11})/)?.[1]
-  return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '/assets/project-riso.png'
-}
 
 function smoothstep(edge0, edge1, x) {
   const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)))
@@ -47,22 +34,23 @@ function toTime(date) {
   return Number.NaN
 }
 
-const items = [...milestones]
-  .map((record, i) => ({
-    id: `${record[0]}-${i}`,
-    date: record[0],
-    category: record[1],
-    title: record[2],
-    description: record[3] || '',
-    time: toTime(record[0]),
-    image: thumb(record),
-  }))
-  .sort((a, b) => a.id.localeCompare(b.id))
+const supabase = useSupabase()
 
-function nearestIndex(now = Date.now()) {
+const items = ref([])
+const rail = ref(null)
+const target = ref(0)
+const current = ref(0)
+const focusW = ref(344)
+const focusH = ref(170)
+const stepPx = ref(114)
+const viewW = ref(1163)
+
+let raf = 0
+
+function nearestIndex(list, now = Date.now()) {
   let best = 0
   let bestDiff = Infinity
-  items.forEach((item, index) => {
+  list.forEach((item, index) => {
     if (!Number.isFinite(item.time)) return
     const diff = Math.abs(item.time - now)
     if (diff < bestDiff) {
@@ -73,50 +61,18 @@ function nearestIndex(now = Date.now()) {
   return best
 }
 
-const startIndex = nearestIndex()
-const rail = ref(null)
-const target = ref(startIndex)
-const current = ref(startIndex)
-const focusW = ref(344)
-const focusH = ref(170)
-const stepPx = ref(114)
-const viewW = ref(1163)
-const viewH = ref(756)
-
-let raf = 0
-
-const axisStyle = computed(() => ({
-  left: `${AXIS_X * 100}%`,
-}))
-
-const markerStyle = computed(() => ({
-  left: `${AXIS_X * 100}%`,
-  top: `calc(${AXIS_Y * 100}% + ${MARKER_Y_OF_FOCUS_H * focusH.value}px)`,
-  width: `${focusW.value * 10 / 344}px`,
-  height: `${focusW.value * 10 / 344}px`,
-}))
-
 const focusIndex = computed(() => clamp(Math.round(current.value)))
 
 function publishFocus() {
   const index = focusIndex.value
   emit('focus', {
     index,
-    item: items[index],
-    layout: {
-      axisX: AXIS_X,
-      axisY: AXIS_Y,
-      focusW: focusW.value,
-      focusH: focusH.value,
-      viewW: viewW.value,
-      viewH: viewH.value,
-    },
+    item: items.value[index] || null,
   })
 }
 
 function measure() {
   viewW.value = rail.value?.clientWidth || 1163
-  viewH.value = rail.value?.clientHeight || 756
   focusW.value = viewW.value * FOCUS_W_OF_VIEW
   focusH.value = focusW.value * FOCUS_ASPECT
   stepPx.value = focusW.value * STEP_OF_FOCUS
@@ -124,7 +80,8 @@ function measure() {
 }
 
 function clamp(value) {
-  return Math.max(0, Math.min(items.length - 1, value))
+  const max = Math.max(0, items.value.length - 1)
+  return Math.max(0, Math.min(max, value))
 }
 
 function wake() {
@@ -155,7 +112,7 @@ function go(index) {
 
 function goYear(year) {
   const y = String(year)
-  const index = items.findIndex(item => String(item.date).startsWith(y))
+  const index = items.value.findIndex(item => String(item.date).startsWith(y))
   if (index >= 0) go(index)
 }
 
@@ -213,8 +170,6 @@ function styleOf(index) {
   const { x, y } = offsetAt(d, index)
 
   return {
-    left: `${AXIS_X * 100}%`,
-    top: `${AXIS_Y * 100}%`,
     width: `${width}px`,
     height: `${height}px`,
     opacity: String(1 - smoothstep(2.8, 5.5, abs)),
@@ -225,15 +180,49 @@ function styleOf(index) {
 
 function onWheel(e) {
   e.preventDefault()
+  if (!items.value.length) return
   const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
   moveTo(target.value + delta / stepPx.value)
 }
 
+async function loadMilestones() {
+  try {
+    const { data, error } = await supabase
+      .from('milestones')
+      .select('id, date, category, title, description, ko_text, cover_img')
+      .order('date', { ascending: true })
+      .order('sort_order', { ascending: false })
+
+    if (error) throw error
+
+    const list = (data || []).map(row => ({
+      id: row.id,
+      date: row.date,
+      category: row.category || '',
+      title: row.title,
+      description: row.description || '',
+      koText: row.ko_text || '',
+      time: toTime(row.date),
+      image: row.cover_img || '/assets/project-riso.png',
+    }))
+
+    items.value = list
+    const start = nearestIndex(list)
+    target.value = start
+    current.value = start
+    await nextTick()
+    measure()
+    wake()
+  } catch (err) {
+    console.error('[TimeLine] milestones fetch failed', err)
+  }
+}
+
 defineExpose({ go, goYear })
 
-onMounted(() => {
-  measure()
+onMounted(async () => {
   window.addEventListener('resize', measure)
+  await loadMilestones()
 })
 
 onBeforeUnmount(() => {
@@ -245,20 +234,14 @@ onBeforeUnmount(() => {
 <template>
   <section
     ref="rail"
-    class="relative h-full w-full overflow-hidden bg-transparent select-none"
+    class="relative h-full w-full overflow-hidden"
     @wheel.prevent="onWheel"
   >
-    <div
-      class="pointer-events-none absolute inset-y-0 w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-black/20 to-transparent"
-      aria-hidden="true"
-      :style="axisStyle"
-    />
-
     <button
       v-for="(item, index) in items"
       :key="item.id"
       type="button"
-      class="absolute cursor-pointer overflow-hidden border-0 bg-neutral-300 p-0 will-change-transform"
+      class="absolute left-[31%] top-1/2 cursor-pointer overflow-hidden border-0 bg-neutral-300 p-0 will-change-transform"
       :style="styleOf(index)"
       @click="go(index)"
     >
@@ -271,11 +254,5 @@ onBeforeUnmount(() => {
         draggable="false"
       >
     </button>
-
-    <span
-      class="pointer-events-none absolute -translate-x-1/2 bg-black"
-      aria-hidden="true"
-      :style="markerStyle"
-    />
   </section>
 </template>
