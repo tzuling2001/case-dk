@@ -1,41 +1,62 @@
 <script setup>
-import globalData from '../../assets/data/global.json'
+const { settings } = useSiteSettings()
 
-const { title, social, global_options: navItems } = globalData
+const header = computed(() => settings.value.header || {})
+const title = computed(() => header.value.title || '')
+const social = computed(() => header.value.social || {})
+const navItems = computed(() => header.value.nav || [])
+
+const route = useRoute()
+
+function hrefOf(item) {
+  if (item.type === 'link') return item.value
+  return `/#${item.value}`
+}
+
+function isActive(item) {
+  if (item.type === 'link') {
+    return route.path === item.value || route.path === `${item.value}/`
+  }
+  return route.path === '/' && route.hash === `#${item.value}`
+}
 </script>
 
 <template>
-  <header class="pointer-events-none fixed inset-x-0 top-0 z-50 mix-blend-difference">
+  <header class="pointer-events-none fixed inset-x-0 h-[72px] top-0 z-50 mix-blend-difference text-white">
     <div
-      class="pointer-events-auto flex items-center justify-between gap-6 px-6 py-5 text-white md:px-10"
-      style="font-family: Dosis, 'Noto Sans TC', sans-serif"
+      class="pointer-events-auto flex items-end flex-1 min-h-full justify-between font-dosis px-10 pb-4 lg:px-16"
     >
-      <a
-        href="#home"
-        class="shrink-0 text-[15px] font-medium tracking-[0.02em] transition-opacity hover:opacity-70"
-      >
-        {{ title }}
-      </a>
+    <NuxtLink
+      to="/"
+      class=""
+    >
+      {{ title }}
+    </NuxtLink>
 
-      <nav aria-label="主選單" class="hidden min-w-0 flex-1 justify-center md:flex">
-        <ul class="flex flex-wrap items-center justify-center gap-x-7 gap-y-2">
+      <nav
+        aria-label="主選單"
+        class="hidden md:block"
+      >
+        <ul class="flex items-center gap-x-[42px]">
           <li v-for="item in navItems" :key="`${item.title}-${item.value}`">
-            <a
-              :href="`#${item.value}`"
+            <NuxtLink
+              :to="hrefOf(item)"
               class="inline-flex items-center gap-2 text-[13px] font-medium tracking-[0.04em] transition-opacity hover:opacity-70"
+              :aria-current="isActive(item) ? 'page' : undefined"
             >
               <span class="size-1.5 shrink-0 bg-current" aria-hidden="true" />
               <span>{{ item.title }}</span>
-            </a>
+            </NuxtLink>
           </li>
         </ul>
       </nav>
 
       <a
+        v-if="social.instagram"
         :href="social.instagram"
         target="_blank"
         rel="noopener noreferrer"
-        class="shrink-0 text-[13px] font-medium tracking-[0.04em] transition-opacity hover:opacity-70"
+        class="shrink-0 pt-[9px] text-[13px] font-medium tracking-[0.04em] transition-opacity hover:opacity-70"
       >
         {{ social.title }}
       </a>

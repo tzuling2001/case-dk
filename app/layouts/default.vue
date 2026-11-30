@@ -1,7 +1,7 @@
 <template>
   <div class="relative">
     <CommonHeader />
-    <main>
+    <main class="min-h-screen bg-white">
       <slot />
     </main>
   </div>
