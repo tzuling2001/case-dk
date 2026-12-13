@@ -30,7 +30,7 @@ module.exports = {
       Noto: ['"Noto Sans TC"', 'sans-serif'],
       serif: ['"Bodoni Moda"', 'Georgia', 'serif'],
       display: ['"Cinzel Decorative"', 'Georgia', 'serif'],
-      helvetica: ['"Helvetica Neue"', 'Helvetica', 'Arial', '"Noto Sans TC"', 'sans-serif']
+      helvetica: ['"Roboto Condensed"', '"Noto Sans TC"', 'sans-serif']
     },
     fontSize: {
       xs: '.75rem',
