@@ -204,6 +204,7 @@ onBeforeUnmount(() => {
         ref="list"
         :items="items"
         :skip-to="skipTo"
+        :scroll-offset="chromeHeight"
         />
     </div>
 </template>

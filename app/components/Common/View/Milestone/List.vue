@@ -5,6 +5,8 @@
 const props = defineProps({
   items: { type: Array, default: () => [] },
   skipTo: { type: String, default: '' },
+  /** 上方 sticky chrome 的高度，scrollTo 時要扣掉避免被蓋住 */
+  scrollOffset: { type: Number, default: 0 },
 })
 
 // ===============================
@@ -62,16 +64,25 @@ function formatDate(item) {
   return item.year || item.date || ''
 }
 
+/** 捲到元素的絕對位置，扣掉上方 sticky chrome 高度避免被蓋住 */
+function scrollToAbsoluteTop(el, extraOffset = 0) {
+  if (!el) return
+  const top = el.getBoundingClientRect().top + window.scrollY - props.scrollOffset - extraOffset
+  window.scrollTo({ top, behavior: 'smooth' })
+}
+
 function scrollToId(id) {
   if (!id || !root.value) return
   const el = root.value.querySelector(`[data-milestone-id="${CSS.escape(String(id))}"]`)
-  el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  if (!el) return
+  // 維持原本「置中」的手感
+  scrollToAbsoluteTop(el, window.innerHeight / 2 - el.offsetHeight / 2)
 }
 
 function scrollToYear(year) {
   if (year == null || !root.value) return
   const el = root.value.querySelector(`[data-year="${CSS.escape(String(year))}"]`)
-  el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  scrollToAbsoluteTop(el)
 }
 
 function selectSkipTo() {
