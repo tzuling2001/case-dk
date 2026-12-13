@@ -1,5 +1,5 @@
 <script setup>
-const emit = defineEmits(['focus'])
+const emit = defineEmits(['focus', 'ready'])
 
 // 卡片縮放與間距比例，實際像素由焦點寬 focusW 推導
 const FOCUS_W_OF_VIEW = 344 / 1163
@@ -110,10 +110,38 @@ function go(index) {
   wake()
 }
 
-function goYear(year) {
+function indexOfYear(year) {
   const y = String(year)
-  const index = items.value.findIndex(item => String(item.date).startsWith(y))
+  return items.value.findIndex(item => String(item.date).startsWith(y))
+}
+
+function indexOfId(id) {
+  const targetId = String(id)
+  return items.value.findIndex(item => String(item.id) === targetId)
+}
+
+function goYear(year) {
+  const index = indexOfYear(year)
   if (index >= 0) go(index)
+}
+
+function goId(id) {
+  const index = indexOfId(id)
+  if (index >= 0) go(index)
+}
+
+const itemCount = computed(() => items.value.length)
+
+function setProgress(progress) {
+  // 由 ScrollTrigger scrub 驅動：捲動本身已經是平滑的來源，這裡直接同步、
+  // 不要再疊加 tick() 的緩動，否則快速滾動時卡片位置會明顯落後、不順暢
+  cancelAnimationFrame(raf)
+  raf = 0
+  const max = Math.max(0, items.value.length - 1)
+  const value = clamp(progress * max)
+  target.value = value
+  current.value = value
+  publishFocus()
 }
 
 function sizeAt(abs) {
@@ -178,18 +206,11 @@ function styleOf(index) {
   }
 }
 
-function onWheel(e) {
-  e.preventDefault()
-  if (!items.value.length) return
-  const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
-  moveTo(target.value + delta / stepPx.value)
-}
-
 async function loadMilestones() {
   try {
     const { data, error } = await supabase
       .from('milestones')
-      .select('id, date, category, title, description, ko_text, cover_img')
+      .select('id, date, category, title, description, cover_img')
       .order('date', { ascending: true })
       .order('sort_order', { ascending: false })
 
@@ -201,7 +222,6 @@ async function loadMilestones() {
       category: row.category || '',
       title: row.title,
       description: row.description || '',
-      koText: row.ko_text || '',
       time: toTime(row.date),
       image: row.cover_img || '/assets/project-riso.png',
     }))
@@ -213,12 +233,13 @@ async function loadMilestones() {
     await nextTick()
     measure()
     wake()
+    emit('ready', list.length)
   } catch (err) {
     console.error('[TimeLine] milestones fetch failed', err)
   }
 }
 
-defineExpose({ go, goYear })
+defineExpose({ go, goYear, goId, indexOfYear, indexOfId, itemCount, setProgress })
 
 onMounted(async () => {
   window.addEventListener('resize', measure)
@@ -235,7 +256,6 @@ onBeforeUnmount(() => {
   <section
     ref="rail"
     class="relative h-full w-full overflow-hidden"
-    @wheel.prevent="onWheel"
   >
     <button
       v-for="(item, index) in items"

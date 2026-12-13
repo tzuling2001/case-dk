@@ -4,7 +4,7 @@ usePageSeo()
 </script>
 
 <template>
-  <div class="selection:bg-pr-blue-300 selection:text-white">
+  <div class="selection:bg-black selection:text-white">
     <NuxtRouteAnnouncer />
     <NuxtLayout>
       <NuxtPage />
