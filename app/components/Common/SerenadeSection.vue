@@ -1,76 +1,93 @@
 <script setup>
-import BenefitsSection from './BenefitsSection.vue'
 import SerenadeEpisodeCard from './SerenadeEpisodeCard.vue'
+
+function fakeCover(id) {
+  return `https://picsum.photos/seed/${id}/1280/720`
+}
 
 const seriesList = [
   {
     id: 'ordinary-notes',
     title: 'Ordinary Notes',
     episodes: [
-      { id: 'on-1', code: '#1', youtubeId: 'dQw4w9WgXcQ' },
-      { id: 'on-2', code: '#2', youtubeId: 'dQw4w9WgXcQ' },
-      { id: 'on-3', code: '#3', youtubeId: 'dQw4w9WgXcQ' },
-      { id: 'on-4', code: '#4', youtubeId: 'dQw4w9WgXcQ' },
-      { id: 'on-5', code: '#5', youtubeId: 'dQw4w9WgXcQ' },
-      { id: 'on-6', code: '#6', youtubeId: 'dQw4w9WgXcQ' },
-      { id: 'on-7', code: '#7', youtubeId: 'dQw4w9WgXcQ' },
+      { id: 'on-1', code: '#1', youtubeId: 'dQw4w9WgXcQ', cover: fakeCover('on-1') },
+      { id: 'on-2', code: '#2', youtubeId: 'dQw4w9WgXcQ', cover: fakeCover('on-2') },
+      { id: 'on-3', code: '#3', youtubeId: 'dQw4w9WgXcQ', cover: fakeCover('on-3') },
+      { id: 'on-4', code: '#4', youtubeId: 'dQw4w9WgXcQ', cover: fakeCover('on-4') },
+      { id: 'on-5', code: '#5', youtubeId: 'dQw4w9WgXcQ', cover: fakeCover('on-5') },
+      { id: 'on-6', code: '#6', youtubeId: 'dQw4w9WgXcQ', cover: fakeCover('on-6') },
+      { id: 'on-7', code: '#7', youtubeId: 'dQw4w9WgXcQ', cover: fakeCover('on-7') },
     ],
   },
   {
     id: 'music-videos',
     title: 'Music Videos',
     episodes: [
-      { id: 'mv-1', code: '#1', youtubeId: 'dQw4w9WgXcQ' },
-      { id: 'mv-2', code: '#2', youtubeId: 'dQw4w9WgXcQ' },
-      { id: 'mv-3', code: '#3', youtubeId: 'dQw4w9WgXcQ' },
+      { id: 'mv-1', code: '#1', youtubeId: 'dQw4w9WgXcQ', cover: fakeCover('mv-1') },
+      { id: 'mv-2', code: '#2', youtubeId: 'dQw4w9WgXcQ', cover: fakeCover('mv-2') },
+      { id: 'mv-3', code: '#3', youtubeId: 'dQw4w9WgXcQ', cover: fakeCover('mv-3') },
     ],
   },
   {
     id: 'on-stage-behind',
     title: 'ON STAGE Behind',
     episodes: [
-      { id: 'osb-1', code: '#1', youtubeId: 'dQw4w9WgXcQ' },
-      { id: 'osb-2', code: '#2', youtubeId: 'dQw4w9WgXcQ' },
-      { id: 'osb-3', code: '#3', youtubeId: 'dQw4w9WgXcQ' },
+      { id: 'osb-1', code: '#1', youtubeId: 'dQw4w9WgXcQ', cover: fakeCover('osb-1') },
+      { id: 'osb-2', code: '#2', youtubeId: 'dQw4w9WgXcQ', cover: fakeCover('osb-2') },
+      { id: 'osb-3', code: '#3', youtubeId: 'dQw4w9WgXcQ', cover: fakeCover('osb-3') },
     ],
   },
   {
     id: 'villains-bboodo',
     title: 'Villains BBOODO',
     episodes: [
-      { id: 'vb-1', code: '#1', youtubeId: 'dQw4w9WgXcQ' },
-      { id: 'vb-2', code: '#2', youtubeId: 'dQw4w9WgXcQ' },
+      { id: 'vb-1', code: '#1', youtubeId: 'dQw4w9WgXcQ', cover: fakeCover('vb-1') },
+      { id: 'vb-2', code: '#2', youtubeId: 'dQw4w9WgXcQ', cover: fakeCover('vb-2') },
     ],
   },
 ]
 
-// 每個分類各自記錄目前選中的集數 id
 const selectedEpisodeIds = ref(
-  Object.fromEntries(seriesList.map(series => [series.id, series.episodes[0].id])),
+  Object.fromEntries(seriesList.map(series => [series.id, ''])),
 )
 
 function selectEpisode(seriesId, episodeId) {
   selectedEpisodeIds.value[seriesId] = episodeId
 }
 
-// h2 sticky top(72px) + 自身高度 + 下方留白，算出第一張卡片該黏住的位置
-const cardsBaseTop = 132
+const HEADER_OFFSET = 72
+const TITLE_HEIGHT = 120
+const SERIES_PEEK = 120
+
+function getEpisodeTop(index) {
+  return HEADER_OFFSET + TITLE_HEIGHT + index * SERIES_PEEK
+}
+
 </script>
 
 <template>
-  <div class="relative z-10 flex w-full flex-col px-10 pb-24 pt-20 text-white md:px-14 md:pt-24">
-    <h2 class="sticky top-[72px] z-20 mb-8 text-xl font-light tracking-wide text-white/95 md:text-2xl">
+  <div class="relative z-10 w-full px-10 md:px-16 text-white">
+    <!-- 標題與卡片必須同一 containing block，底部 spacer 撐高後才不會整疊被推走 -->
+    <h2
+      class="sticky top-[120px] z-20 flex items-center text-[72px]"
+    >
       도겸X승관 1st Mini Album '소야곡'
     </h2>
-
-    <BenefitsSection :items="seriesList" :base-top="cardsBaseTop">
-      <template #default="{ item: series }">
+    <div class="relative w-full">
+      <div
+        v-for="(series, i) in seriesList"
+        :key="series.id"
+        class="sticky"
+        :style="{ top: `${getEpisodeTop(i)}px`, zIndex: i + 1 }"
+      >
         <SerenadeEpisodeCard
           :series="series"
           :current-episode-id="selectedEpisodeIds[series.id]"
           @select="episodeId => selectEpisode(series.id, episodeId)"
         />
-      </template>
-    </BenefitsSection>
+      </div>
+
+      <div class="h-[50vh]" aria-hidden="true" />
+    </div>
   </div>
 </template>
