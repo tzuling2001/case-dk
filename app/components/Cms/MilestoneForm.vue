@@ -33,16 +33,13 @@ function onSubmit() {
 <template>
   <form class="space-y-5" @submit.prevent="onSubmit">
     <div class="grid gap-5 sm:grid-cols-2">
-      <label class="block space-y-1.5 text-sm">
-        <span class="text-[#525252]">日期（YYYY / YYYY-MM-DD）</span>
-        <input
-          :value="form.date"
-          required
-          class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
-          placeholder="2026-09-08"
-          @input="patch('date', $event.target.value)"
-        >
-      </label>
+      <div class="block space-y-1.5 text-sm">
+        <span class="text-[#525252]">日期</span>
+        <CmsDatePicker
+          :model-value="form.date"
+          @update:model-value="patch('date', $event)"
+        />
+      </div>
 
       <label class="block space-y-1.5 text-sm">
         <span class="text-[#525252]">分類</span>
@@ -78,18 +75,6 @@ function onSubmit() {
     </label>
 
     <label class="block space-y-1.5 text-sm">
-      <span class="text-[#525252]">韓文對照（時間軸焦點區塊，可換行）</span>
-      <textarea
-        :value="form.ko_text"
-        rows="2"
-        lang="ko"
-        class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
-        placeholder="비어 있으면 說明會顯示在這裡"
-        @input="patch('ko_text', $event.target.value)"
-      />
-    </label>
-
-    <label class="block space-y-1.5 text-sm">
       <span class="text-[#525252]">來源連結</span>
       <input
         :value="form.url"
@@ -100,26 +85,12 @@ function onSubmit() {
       >
     </label>
 
-    <label class="block space-y-1.5 text-sm">
-      <span class="text-[#525252]">封面圖 URL</span>
-      <input
-        :value="form.cover_img"
-        class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
-        placeholder="https://... 或 /assets/..."
-        @input="patch('cover_img', $event.target.value)"
-      >
-    </label>
-
-    <div
-      v-if="form.cover_img"
-      class="overflow-hidden border border-[#d4d4d4] bg-neutral-200"
-    >
-      <img
-        :src="form.cover_img"
-        alt=""
-        class="aspect-[344/170] w-full max-w-md object-cover"
-        referrerpolicy="no-referrer"
-      >
+    <div class="block space-y-1.5 text-sm">
+      <span class="text-[#525252]">封面圖</span>
+      <CmsImageUploader
+        :model-value="form.cover_img"
+        @update:model-value="patch('cover_img', $event)"
+      />
     </div>
 
     <label class="block max-w-xs space-y-1.5 text-sm">

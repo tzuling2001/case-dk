@@ -6,9 +6,15 @@ const NAV = [
 ]
 
 const route = useRoute()
+const supabase = useSupabase()
 
 function isActive(to) {
   return route.path.startsWith(to)
+}
+
+async function logout() {
+  await supabase.auth.signOut()
+  await navigateTo('/cms/login')
 }
 </script>
 
@@ -37,7 +43,7 @@ function isActive(to) {
 
           <div class="flex flex-col gap-2 text-sm">
             <NuxtLink
-              to="/cms/milestones/new"
+              to="/cms/milestones/list"
               class="border border-[#171717] px-3 py-2 text-center transition-colors hover:bg-[#171717] hover:text-white"
             >
               新增里程碑
@@ -45,6 +51,13 @@ function isActive(to) {
             <NuxtLink to="/" class="px-3 py-2 text-center text-[#525252] transition-opacity hover:opacity-70">
               回前台
             </NuxtLink>
+            <button
+              type="button"
+              class="px-3 py-2 text-center text-[#525252] transition-opacity hover:opacity-70"
+              @click="logout"
+            >
+              登出
+            </button>
           </div>
         </div>
       </aside>
@@ -55,7 +68,10 @@ function isActive(to) {
             <NuxtLink to="/cms" class="text-sm font-medium tracking-[0.04em]">
               CMS · 時間軸
             </NuxtLink>
-            <NuxtLink to="/" class="text-sm text-[#525252]">回前台</NuxtLink>
+            <div class="flex items-center gap-3 text-sm text-[#525252]">
+              <NuxtLink to="/">回前台</NuxtLink>
+              <button type="button" @click="logout">登出</button>
+            </div>
           </div>
           <nav class="flex items-center gap-4 overflow-x-auto px-4 pb-3 text-xs text-[#525252]">
             <NuxtLink

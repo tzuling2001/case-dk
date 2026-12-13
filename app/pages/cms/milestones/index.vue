@@ -2,58 +2,115 @@
 definePageMeta({ layout: 'cms' })
 
 usePageSeo({
-  title: 'CMS · 里程碑',
-  description: '里程碑資料管理',
+  title: 'CMS · 里程碑文案',
+  description: '時間軸文案設定',
   noIndex: true,
 })
 
 const TABS = [
-  { to: '/cms/milestones/content', label: '文案內容' },
-  { to: '/cms/milestones', label: '列表資料' },
+  { to: '/cms/milestones', label: '文案內容' },
+  { to: '/cms/milestones/list', label: '列表資料' },
 ]
 
-const supabase = useSupabase()
-const q = ref('')
-const pending = ref(false)
-const message = ref('')
-const rows = ref([])
+function emptyTimeline() {
+  return {
+    years: [],
+    marks: { prefix: '', count: '', suffix: '' },
+    views: [],
+    skipTo: '',
+  }
+}
 
-async function load() {
-  pending.value = true
-  message.value = ''
-  const { data, error } = await supabase
+const supabase = useSupabase()
+const loading = ref(true)
+const saving = ref(false)
+const message = ref('')
+const error = ref('')
+const timeline = ref(emptyTimeline())
+const milestoneOptions = ref([])
+
+async function loadMilestones() {
+  const { data } = await supabase
     .from('milestones')
-    .select('id, date, category, title, description, cover_img, sort_order, updated_at')
+    .select('id, date, title, category')
     .order('date', { ascending: false })
     .order('sort_order', { ascending: true })
 
-  pending.value = false
-  if (error) {
-    message.value = error.message
-    rows.value = []
-    return
-  }
-  rows.value = data || []
+  milestoneOptions.value = data || []
 }
 
-const filtered = computed(() => {
-  const needle = q.value.trim().toLowerCase()
-  if (!needle) return rows.value
-  return rows.value.filter((row) => {
-    return [row.date, row.category, row.title, row.description]
-      .filter(Boolean)
-      .some(value => String(value).toLowerCase().includes(needle))
-  })
-})
+async function load() {
+  loading.value = true
+  message.value = ''
+  error.value = ''
 
-async function remove(row) {
-  if (!confirm(`確定刪除「${row.title}」？`)) return
-  const { error } = await supabase.from('milestones').delete().eq('id', row.id)
-  if (error) {
-    message.value = error.message
+  const [{ data, error: fetchError }] = await Promise.all([
+    supabase
+      .from('site_settings')
+      .select('value')
+      .eq('key', 'timeline')
+      .maybeSingle(),
+    loadMilestones(),
+  ])
+
+  loading.value = false
+
+  if (fetchError) {
+    error.value = fetchError.message
     return
   }
-  rows.value = rows.value.filter(item => item.id !== row.id)
+
+  const value = data?.value
+  timeline.value = {
+    ...emptyTimeline(),
+    ...value,
+    marks: { ...emptyTimeline().marks, ...value?.marks },
+    years: [...(value?.years || [])],
+    views: [...(value?.views || [])],
+    skipTo: value?.skipTo ? String(value.skipTo) : '',
+  }
+}
+
+function addYear() {
+  timeline.value.years.push(new Date().getFullYear())
+}
+
+function removeYear(index) {
+  timeline.value.years.splice(index, 1)
+}
+
+function optionLabel(row) {
+  const parts = [row.date, row.category, row.title].filter(Boolean)
+  return parts.join(' · ')
+}
+
+async function save() {
+  saving.value = true
+  error.value = ''
+  message.value = ''
+
+  const { error: saveError } = await supabase
+    .from('site_settings')
+    .upsert({
+      key: 'timeline',
+      value: {
+        years: timeline.value.years.map(year => Number(year) || 0),
+        marks: { ...timeline.value.marks },
+        // 保留既有 views，避免儲存時覆蓋前台仍在使用的資料
+        views: [...timeline.value.views],
+        skipTo: timeline.value.skipTo || '',
+      },
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'key' })
+
+  saving.value = false
+
+  if (saveError) {
+    error.value = saveError.message
+    return
+  }
+
+  message.value = '已儲存'
 }
 
 onMounted(load)
@@ -66,105 +123,105 @@ onMounted(load)
         里程碑
       </h1>
       <p class="mt-1 text-sm text-[#525252]">
-        時間軸的文案設定與里程碑資料列表
+        時間軸年份與標記文案
       </p>
     </div>
 
     <CmsSubTabs :tabs="TABS" />
 
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <p class="text-sm text-[#525252]">
-        共 {{ rows.length }} 筆 · 顯示 {{ filtered.length }} 筆
-      </p>
-      <NuxtLink
-        to="/cms/milestones/new"
-        class="border border-[#171717] bg-[#171717] px-4 py-2 text-sm text-white"
-      >
-        新增里程碑
-      </NuxtLink>
-    </div>
+    <p v-if="message" class="text-sm text-emerald-700">{{ message }}</p>
+    <p v-if="loading" class="text-sm text-[#525252]">載入中…</p>
 
-    <div class="flex flex-wrap items-center gap-3">
-      <input
-        v-model="q"
-        type="search"
-        placeholder="搜尋日期／分類／標題"
-        class="min-w-[16rem] flex-1 border border-[#d4d4d4] bg-white px-3 py-2 text-sm outline-none focus:border-[#171717]"
-      >
+    <section v-else class="w-full space-y-10 border border-[#d4d4d4] bg-white px-6 lg:p-10 2xl:px-30">
+      <h2 class="text-base font-medium">時間軸（timeline）</h2>
+
+      <div class="space-y-2">
+        <span class="text-sm text-[#525252]">年份</span>
+        <div class="flex flex-wrap gap-2">
+          <div
+            v-for="(year, index) in timeline.years"
+            :key="index"
+            class="flex items-center gap-1"
+          >
+            <input
+              v-model="timeline.years[index]"
+              type="number"
+              class="w-24 border border-[#d4d4d4] bg-white px-3 py-2 text-sm outline-none focus:border-[#171717]"
+            >
+            <button
+              type="button"
+              class="border border-red-300 px-2 py-2 text-xs text-red-600 transition-colors hover:bg-red-50"
+              @click="removeYear(index)"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="border border-[#d4d4d4] bg-white px-3 py-1.5 text-xs text-[#525252] transition-colors hover:border-[#171717]"
+          @click="addYear"
+        >
+          + 新增年份
+        </button>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-3">
+        <label class="block space-y-1.5 text-sm">
+          <span class="text-[#525252]">標記前綴（prefix）</span>
+          <input
+            v-model="timeline.marks.prefix"
+            class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
+          >
+        </label>
+        <label class="block space-y-1.5 text-sm">
+          <span class="text-[#525252]">標記數字（count）</span>
+          <input
+            v-model="timeline.marks.count"
+            class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
+          >
+        </label>
+        <label class="block space-y-1.5 text-sm">
+          <span class="text-[#525252]">標記後綴（suffix）</span>
+          <input
+            v-model="timeline.marks.suffix"
+            class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
+          >
+        </label>
+      </div>
+
+      <label class="block max-w-xl space-y-1.5 text-sm">
+        <span class="text-[#525252]">快速跳轉（skipTo）</span>
+        <select
+          v-model="timeline.skipTo"
+          class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
+        >
+          <option value="">
+            不設定
+          </option>
+          <option
+            v-for="row in milestoneOptions"
+            :key="row.id"
+            :value="String(row.id)"
+          >
+            {{ optionLabel(row) }}
+          </option>
+        </select>
+        <span class="block text-xs text-[#a3a3a3]">
+          從前台點擊標記文案時，會跳到這筆里程碑
+        </span>
+      </label>
+
+      <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
+
       <button
         type="button"
-        class="border border-[#d4d4d4] bg-white px-3 py-2 text-sm transition-colors hover:border-[#171717]"
-        :disabled="pending"
-        @click="load"
+        class="border border-[#171717] bg-[#171717] px-4 py-2 text-sm text-white transition-opacity disabled:opacity-50"
+        :disabled="saving"
+        @click="save"
       >
-        重新整理
+        {{ saving ? '儲存中…' : '儲存' }}
       </button>
-    </div>
-
-    <p v-if="message" class="text-sm text-red-600">{{ message }}</p>
-    <p v-else-if="pending" class="text-sm text-[#525252]">載入中…</p>
-
-    <div class="overflow-x-auto border border-[#d4d4d4] bg-white">
-      <table class="min-w-full text-left text-sm">
-        <thead class="border-b border-[#d4d4d4] bg-[#f5f5f5] text-[#525252]">
-          <tr>
-            <th class="px-3 py-3 font-medium">預覽</th>
-            <th class="px-3 py-3 font-medium">日期</th>
-            <th class="px-3 py-3 font-medium">分類</th>
-            <th class="px-3 py-3 font-medium">標題</th>
-            <th class="px-3 py-3 font-medium">操作</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="row in filtered"
-            :key="row.id"
-            class="border-b border-[#e5e5e5] last:border-0"
-          >
-            <td class="px-3 py-2">
-              <img
-                v-if="row.cover_img"
-                :src="row.cover_img"
-                alt=""
-                class="h-12 w-20 object-cover bg-neutral-200"
-                loading="lazy"
-                referrerpolicy="no-referrer"
-              >
-              <span v-else class="text-xs text-[#a3a3a3]">無圖</span>
-            </td>
-            <td class="whitespace-nowrap px-3 py-2 tabular-nums">{{ row.date }}</td>
-            <td class="px-3 py-2 text-[#525252]">{{ row.category || '—' }}</td>
-            <td class="max-w-md px-3 py-2">
-              <div class="font-medium">{{ row.title }}</div>
-              <div v-if="row.description" class="mt-0.5 line-clamp-1 text-xs text-[#a3a3a3]">
-                {{ row.description }}
-              </div>
-            </td>
-            <td class="whitespace-nowrap px-3 py-2">
-              <div class="flex items-center gap-2">
-                <NuxtLink
-                  :to="`/cms/milestones/${row.id}`"
-                  class="text-[#171717] underline-offset-2 hover:underline"
-                >
-                  編輯
-                </NuxtLink>
-                <button
-                  type="button"
-                  class="text-red-600/80 underline-offset-2 hover:underline"
-                  @click="remove(row)"
-                >
-                  刪除
-                </button>
-              </div>
-            </td>
-          </tr>
-          <tr v-if="!pending && !filtered.length">
-            <td colspan="5" class="px-3 py-10 text-center text-[#a3a3a3]">
-              沒有符合的資料
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    </section>
   </div>
 </template>
