@@ -257,7 +257,7 @@ onBeforeUnmount(() => {
 <template>
   <div
     ref="root"
-    class="relative min-h-screen w-full bg-white font-helvetica text-black"
+    class="relative min-h-screen w-full bg-white font-helvetica text-black pt-[72px]"
   >
     <div
       class="relative z-10 mx-auto px-10 py-10 md:px-16 lg:max-w-[1200px]"
@@ -278,7 +278,7 @@ onBeforeUnmount(() => {
             v-for="item in group.rows"
             :key="item.id"
             :data-milestone-id="item.id"
-            class="border-b border-black/20"
+            class="border-b border-black/20 hover:bg-black transition-all duration-500 mix-blend-difference text-black hover:text-white hover:px-4"
             @mouseenter="onRowEnter(item, $event)"
             @mousemove="onRowMove"
           >
@@ -287,7 +287,7 @@ onBeforeUnmount(() => {
               :href="item.url || undefined"
               :target="item.url ? '_blank' : undefined"
               :rel="item.url ? 'noopener noreferrer' : undefined"
-              class="grid grid-cols-[110px_minmax(0,1fr)_minmax(0,1.1fr)] items-baseline gap-6 py-4 text-sm font-light leading-snug transition-opacity md:grid-cols-[140px_minmax(0,1fr)_minmax(0,1.15fr)] md:gap-10 md:text-base"
+              class="grid grid-cols-[110px_minmax(0,1fr)_minmax(0,1.1fr)] gap-6 py-4 md:grid-cols-[150px_minmax(0,1fr)_minmax(0,1.15fr)] md:gap-10"
             >
               <span class="shrink-0 tabular-nums">{{ formatDate(item) }}</span>
               <span class="min-w-0 whitespace-pre-line">{{ item.description }}</span>

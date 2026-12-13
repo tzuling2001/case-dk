@@ -5,6 +5,7 @@ const route = useRoute()
 const router = useRouter()
 const supabase = useSupabase()
 const { settings } = useSiteSettings()
+const { $ScrollTrigger: ScrollTrigger } = useNuxtApp()
 
 // ===============================
 // Refs
@@ -131,10 +132,16 @@ function syncChromeHeight() {
   chromeHeight.value = Math.round(chrome.value?.getBoundingClientRect().height ?? 0)
 }
 
+watch(isOverview, async () => {
+  await nextTick()
+  ScrollTrigger.refresh()
+})
+
 onMounted(async () => {
   await loadMilestones()
   await nextTick()
   syncChromeHeight()
+  ScrollTrigger.refresh()
 
   if (chrome.value && typeof ResizeObserver !== 'undefined') {
     chromeResizeObserver = new ResizeObserver(syncChromeHeight)

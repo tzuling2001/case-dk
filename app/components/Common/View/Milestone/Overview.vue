@@ -91,7 +91,6 @@ async function setupOverviewScroll() {
     start: 'top bottom',
     end: 'bottom bottom',
     scrub: true,
-    markers: true,
     invalidateOnRefresh: true,
     onUpdate: self => rail.value?.setProgress(self.progress),
   })
@@ -181,7 +180,7 @@ onBeforeUnmount(() => {
     <div
       id="timeline-main"
       ref="timelineMain"
-      class="w-full"
+      class="-mt-[100vh] w-full"
       :style="{ height: timelineMainHeight }"
     />
   </div>
