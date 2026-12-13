@@ -271,7 +271,7 @@ onBeforeUnmount(() => {
     class="relative min-h-screen w-full bg-white font-helvetica text-black pt-[72px]"
   >
     <div
-      class="relative z-10 mx-auto px-10 py-10 md:px-16 lg:max-w-[1200px]"
+      class="relative z-10 mx-auto px-10 py-10 md:px-16"
       @mouseleave="onRowLeave"
     >
       <section
