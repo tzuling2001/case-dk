@@ -1,6 +1,16 @@
 <script setup>
+// ===============================
+// Props / Emits
+// ===============================
+const props = defineProps({
+  items: { type: Array, default: () => [] },
+})
+
 const emit = defineEmits(['focus', 'ready'])
 
+// ===============================
+// Constants
+// ===============================
 // 卡片縮放與間距比例，實際像素由焦點寬 focusW 推導
 const FOCUS_W_OF_VIEW = 344 / 1163
 const FOCUS_ASPECT = 170 / 344
@@ -18,6 +28,9 @@ const LEFT_Y_UP = -76 / 170
 const LEFT_Y_DOWN = 96 / 170
 const RIGHT_FIRST_OF_FOCUS = 172 / 344
 
+// ===============================
+// Helpers（純數學，無狀態）
+// ===============================
 function smoothstep(edge0, edge1, x) {
   const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)))
   return t * t * (3 - 2 * t)
@@ -27,16 +40,10 @@ function lerp(a, b, t) {
   return a + (b - a) * t
 }
 
-function toTime(date) {
-  const raw = String(date)
-  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return Date.parse(raw)
-  if (/^\d{4}$/.test(raw)) return Date.parse(`${raw}-06-30`)
-  return Number.NaN
-}
-
-const supabase = useSupabase()
-
-const items = ref([])
+// ===============================
+// Refs / State
+// ===============================
+const items = computed(() => props.items || [])
 const rail = ref(null)
 const target = ref(0)
 const current = ref(0)
@@ -47,22 +54,11 @@ const viewW = ref(1163)
 
 let raf = 0
 
-function nearestIndex(list, now = Date.now()) {
-  let best = 0
-  let bestDiff = Infinity
-  list.forEach((item, index) => {
-    if (!Number.isFinite(item.time)) return
-    const diff = Math.abs(item.time - now)
-    if (diff < bestDiff) {
-      bestDiff = diff
-      best = index
-    }
-  })
-  return best
-}
-
 const focusIndex = computed(() => clamp(Math.round(current.value)))
 
+// ===============================
+// fn（量測、焦點移動與對外 API）
+// ===============================
 function publishFocus() {
   const index = focusIndex.value
   emit('focus', {
@@ -144,6 +140,9 @@ function setProgress(progress) {
   publishFocus()
 }
 
+// ===============================
+// fn（卡片位置／大小推算，供 styleOf 組合）
+// ===============================
 function sizeAt(abs) {
   const fw = focusW.value
   const fh = focusH.value
@@ -206,44 +205,32 @@ function styleOf(index) {
   }
 }
 
-async function loadMilestones() {
-  try {
-    const { data, error } = await supabase
-      .from('milestones')
-      .select('id, date, category, title, description, cover_img')
-      .order('date', { ascending: true })
-      .order('sort_order', { ascending: false })
-
-    if (error) throw error
-
-    const list = (data || []).map(row => ({
-      id: row.id,
-      date: row.date,
-      category: row.category || '',
-      title: row.title,
-      description: row.description || '',
-      time: toTime(row.date),
-      image: row.cover_img || '/assets/project-riso.png',
-    }))
-
-    items.value = list
-    const start = nearestIndex(list)
-    target.value = start
-    current.value = start
-    await nextTick()
-    measure()
-    wake()
-    emit('ready', list.length)
-  } catch (err) {
-    console.error('[TimeLine] milestones fetch failed', err)
+// ===============================
+// fn（items 更新時的初始化）
+// ===============================
+async function syncItems(list) {
+  if (!list.length) {
+    target.value = 0
+    current.value = 0
+    publishFocus()
+    return
   }
+
+  // 里程碑由 ScrollTrigger progress 驅動，不在資料進來時改寫焦點（先前 nearestIndex 會跳到最末筆）
+  await nextTick()
+  measure()
+  emit('ready', list.length)
 }
 
 defineExpose({ go, goYear, goId, indexOfYear, indexOfId, itemCount, setProgress })
 
-onMounted(async () => {
+watch(items, list => syncItems(list), { immediate: true })
+
+// ===============================
+// Lifecycle
+// ===============================
+onMounted(() => {
   window.addEventListener('resize', measure)
-  await loadMilestones()
 })
 
 onBeforeUnmount(() => {
