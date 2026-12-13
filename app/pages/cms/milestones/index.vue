@@ -16,7 +16,6 @@ function emptyTimeline() {
   return {
     years: [],
     marks: { prefix: '', count: '', suffix: '' },
-    views: [],
     skipTo: '',
   }
 }
@@ -66,7 +65,6 @@ async function load() {
     ...value,
     marks: { ...emptyTimeline().marks, ...value?.marks },
     years: [...(value?.years || [])],
-    views: [...(value?.views || [])],
     skipTo: value?.skipTo ? String(value.skipTo) : '',
   }
 }
@@ -96,8 +94,6 @@ async function save() {
       value: {
         years: timeline.value.years.map(year => Number(year) || 0),
         marks: { ...timeline.value.marks },
-        // 保留既有 views，避免儲存時覆蓋前台仍在使用的資料
-        views: [...timeline.value.views],
         skipTo: timeline.value.skipTo || '',
       },
       updated_at: new Date().toISOString(),

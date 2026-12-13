@@ -30,21 +30,11 @@ const timelinePullStyle = computed(() => {
 // ===============================
 const timeline = computed(() => settings.value.timeline || {})
 const marks = computed(() => timeline.value.marks || {})
-const views = computed(() => timeline.value.views || [])
+const views = ['list', 'overview']
 const years = computed(() => timeline.value.years || [])
 const skipTo = computed(() => timeline.value.skipTo || '')
 
-const activeView = computed(() => {
-  const type = String(route.query.type || '').toLowerCase()
-  if (type) {
-    const match = views.value.find(label => String(label).toLowerCase() === type)
-    if (match) return match
-  }
-  return views.value[0] || ''
-})
-
-const isList = computed(() => String(activeView.value).toLowerCase() === 'list')
-const isOverview = computed(() => !isList.value)
+const activeView = computed(() => route.query.type || 'overview')
 
 // ===============================
 // Derived（焦點內容，供 YearGrid 顯示用）
@@ -121,7 +111,7 @@ function selectView(label) {
 }
 
 function selectYear(year) {
-  if (isOverview.value) {
+  if (activeView.value === 'overview') {
     overview.value?.scrollToYear(year)
     return
   }
@@ -132,7 +122,7 @@ function syncChromeHeight() {
   chromeHeight.value = Math.round(chrome.value?.getBoundingClientRect().height ?? 0)
 }
 
-watch(isOverview, async () => {
+watch(activeView, async () => {
   await nextTick()
   ScrollTrigger.refresh()
 })
@@ -163,7 +153,7 @@ onBeforeUnmount(() => {
         -->
         <div
             ref="chrome"
-            class="sticky top-[72px] z-50 w-full h-fit flex items-start justify-between gap-8 px-10 py-6 md:px-16 bg-gradient-to-b from-white to-transparent"
+            class="sticky top-0 z-50 w-full h-fit flex items-start justify-between gap-8 px-10 pt-[96px] pb-6 md:px-16 bg-gradient-to-b from-white from-[50%] to-transparent"
         >
             <!-- marks of years -->
             <div class="flex flex-col gap-5">
@@ -182,12 +172,12 @@ onBeforeUnmount(() => {
                     :key="label"
                     type="button"
                     class="inline-flex items-center gap-2.5 transition-opacity hover:opacity-60"
-                    :aria-current="(activeView || views[0]) === label ? 'page' : undefined"
-                    :class="(activeView || views[0]) === label ? 'opacity-100' : 'opacity-40'"
+                    :aria-current="activeView === label ? 'page' : undefined"
+                    :class="activeView === label ? 'opacity-100' : 'opacity-40'"
                     @click="selectView(label)"
                 >
                     <span class="size-1.5 shrink-0 bg-black" aria-hidden="true" />
-                    <span>{{ label }}</span>
+                    <span class="capitalize">{{ label }}</span>
                 </button>
                 </nav>
             </div>
@@ -201,7 +191,7 @@ onBeforeUnmount(() => {
             </div>
         </div>
         <!-- 往上疊進 sticky chrome 佔位，高度由 ResizeObserver 量測 -->
-        <div v-if="isOverview" :style="timelinePullStyle">
+        <div v-if="activeView === 'overview'" :style="timelinePullStyle">
             <CommonViewMilestoneOverview
             ref="overview"
             :items="items"

@@ -22,7 +22,7 @@ function isActive(item) {
 </script>
 
 <template>
-  <header class="pointer-events-none fixed inset-x-0 bg-white h-[72px] top-0 z-50 text-black">
+  <header class="pointer-events-none fixed inset-x-0 h-[72px] top-0 z-50 text-white mix-blend-difference">
     <div
       class="pointer-events-auto flex items-end flex-1 min-h-full justify-between font-dosis px-10 pb-4 lg:px-16"
     >

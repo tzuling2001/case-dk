@@ -41,8 +41,7 @@ INSERT INTO site_settings (key, value) VALUES
   'timeline',
   $json${
     "years": [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
-    "marks": { "prefix": "Marks of", "count": "11", "suffix": "years" },
-    "views": ["List", "Overview"]
+    "marks": { "prefix": "Marks of", "count": "11", "suffix": "years" }
   }$json$::jsonb
 ),
 (
