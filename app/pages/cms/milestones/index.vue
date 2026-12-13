@@ -208,7 +208,7 @@ onMounted(load)
           </option>
         </select>
         <span class="block text-xs text-[#a3a3a3]">
-          從前台點擊標記文案時，會跳到這筆里程碑
+          從前台點擊「快速跳轉」時，會跳到這筆里程碑
         </span>
       </label>
 
