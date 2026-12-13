@@ -1,71 +1,33 @@
 <script setup>
-/**
- * 百葉窗蓋在時間軸上，關閉後接到同底圖的 serenade。
- * 時間軸 scrub 在 TimeLineSection；百葉窗用自己的捲動區間。
- */
-import blindImage from '../assets/image/shrenade-bg.webp'
+import serenadeBg from '~/assets/image/shrenade-bg.webp'
 
 usePageSeo()
-
-const BLIND_STRIPES = 10
-
-const { $ScrollTrigger: ScrollTrigger } = useNuxtApp()
-
-const blind = ref(null)
-const blindMain = ref(null)
-let blindTrigger = null
-
-function onTimelineReady() {
-  blindTrigger?.kill()
-
-  blindTrigger = ScrollTrigger.create({
-    trigger: blindMain.value,
-    start: 'top top',
-    end: 'bottom bottom',
-    scrub: true,
-    invalidateOnRefresh: true,
-    onUpdate: self => blind.value?.applyProgress(self.progress),
-  })
-
-  ScrollTrigger.refresh()
-}
-
-onBeforeUnmount(() => {
-  blindTrigger?.kill()
-})
 </script>
 
 <template>
   <div class="relative w-full">
-    <!-- 先掛 sticky 百葉窗，再讓時間軸 -mt 疊上來，兩者同步釘住 -->
-    <div class="pointer-events-none sticky top-0 z-40 h-screen w-full">
-      <CommonSectionBlind
-        ref="blind"
-        :image="blindImage"
-        :stripes="BLIND_STRIPES"
-      />
+    <!-- 下層：時間軸 sticky 在這裡 -->
+    <div id="milestone" class="relative z-0">
+      <CommonMilestone class="relative z-0" />
     </div>
 
-    <div class="relative z-20 -mt-[100vh]">
-      <CommonTimeLineSection @ready="onTimelineReady" />
-    </div>
-
-    <!-- 時間軸跑完後，獨立一段捲動給百葉窗關閉 -->
-    <div
-      ref="blindMain"
-      class="relative z-20 h-screen w-full"
-      aria-hidden="true"
-    />
-
-    <section
-      id="serenade"
-      class="relative z-10 w-full bg-cover bg-center bg-no-repeat"
-      :style="{ backgroundImage: `url(${blindImage})` }"
-    >
-      <div class="absolute inset-0 bg-black/60" aria-hidden="true" />
-      <div class="relative">
+    <!-- 與 timeline-main 尾端重疊：sticky 錨在視窗中線，高度 50vh 讓底邊一路貼齊視窗底 -->
+    <div id="serenade" class="relative z-40 w-full">
+      <div class="pointer-events-none sticky top-1/2 z-[1] h-[50vh] w-full">
+        <div class="absolute bottom-0 left-0 h-screen w-full">
+          <CommonSectionBlind
+            color="#3b82f6"
+            :image="serenadeBg"
+            startTrigger="#milestone"
+            startPosition="bottom bottom"
+            endTrigger="#serenade"
+            endPosition="top top"
+          />
+        </div>
+      </div>
+      <div class="relative z-10">
         <CommonSerenadeSection />
       </div>
-    </section>
+    </div>
   </div>
 </template>
