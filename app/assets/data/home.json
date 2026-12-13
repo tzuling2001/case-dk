@@ -21,5 +21,25 @@
       "target": "2028-03-07T00:00:00+09:00",
       "label": "距離李碩珉預計退伍（2028 年 3 月 7 日）"
     }
+  },
+  "serenade": {
+    "title": "도겸X승관 1st Mini Album '소야곡'",
+    "background": "/assets/serenade/bg.jpg",
+    "categories": [
+      {
+        "title": "Ordinary Notes",
+        "source": "專輯紀錄 · ORDINARY NOTES"
+      },
+      {
+        "title": "Music Videos"
+      },
+      {
+        "title": "ON STAGE Behind",
+        "source": "幕後紀錄 · INSIDE SEVENTEEN"
+      },
+      {
+        "title": "Villains BBOODO"
+      }
+    ]
   }
 }
