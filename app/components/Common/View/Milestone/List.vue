@@ -1,4 +1,6 @@
 <script setup>
+import homeData from '../../../../assets/data/home.json'
+
 // ===============================
 // Props
 // ===============================
@@ -14,8 +16,11 @@ const props = defineProps({
 // ===============================
 const PREVIEW_W = 280
 const PREVIEW_ASPECT = 170 / 344
+const { archive, birthday } = homeData.hero
 
 const { $gsap: gsap } = useNuxtApp()
+const { app } = useRuntimeConfig()
+const asset = (path) => withBase(app.baseURL, path)
 
 // ===============================
 // Refs
@@ -270,8 +275,42 @@ onBeforeUnmount(() => {
     ref="root"
     class="relative min-h-screen w-full bg-white font-helvetica text-black pt-[72px]"
   >
+    <!-- skip to：sticky 不擋列表；底部熱區接 hover，面板再滑上來 -->
     <div
-      class="relative z-10 mx-auto px-10 py-10 md:px-16"
+      v-if="skipTo"
+      class="group pointer-events-none sticky top-0 z-50 h-screen w-full"
+    >
+      <!-- 底部熱區：面板藏在畫面外時仍要接得到 hover -->
+      <div
+        class="pointer-events-auto absolute inset-x-0 bottom-0 h-24"
+        aria-hidden="true"
+      />
+      <div class="pointer-events-auto absolute inset-x-0 bottom-0 w-full bg-gradient-to-t from-white from-70% to-transparent transition-transform duration-300 ease-out translate-y-full group-hover:translate-y-0">
+        <div class="mx-6 flex items-center justify-between pb-[52px] text-xs md:mx-[4.9%] md:pb-[6.5svh] md:text-sm">
+          <p>{{ archive }}</p>
+          <button
+            type="button"
+            class="relative flex transition-all duration-500 h-8 w-[104px] items-center justify-center rounded-full border border-black bg-white text-xl leading-none md:h-[37px] md:w-[123px] md:text-2xl hover:bg-black hover:text-white"
+            aria-label="快速跳轉至指定里程碑"
+            @click="selectSkipTo"
+          >
+            Skip
+            <img
+              :src="asset('/assets/hero/scroll-arrow.svg')"
+              alt=""
+              width="18"
+              height="6"
+              class="absolute left-1/2 top-full mt-[17px] -translate-x-1/2 brightness-0"
+            >
+          </button>
+          <p>{{ birthday }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- timeline -->
+    <div
+      class="relative z-10 mt-[-100vh] mx-auto px-10 py-10 md:px-16"
       @mouseleave="onRowLeave"
     >
       <section
@@ -343,23 +382,6 @@ onBeforeUnmount(() => {
             draggable="false"
           >
         </div>
-      </div>
-    </div>
-
-    <!-- skip to：滑鼠移到底部才上移顯示 -->
-    <div
-      v-if="skipTo"
-      class="group fixed inset-x-0 bottom-0 z-50 flex items-end justify-center"
-    >
-      <div class="py-4 flex w-full justify-center bg-gradient-to-t from-white to-transparent pt-16 pb-6 transition-transform duration-300 ease-out translate-y-full group-hover:translate-y-0">
-        <button
-          type="button"
-          class="uppercase border-2 border-black bg-white rounded-full px-10 py-2 text-2xl font-light transition-opacity hover:opacity-60"
-          aria-label="快速跳轉至指定里程碑"
-          @click="selectSkipTo"
-        >
-          skip
-        </button>
       </div>
     </div>
   </div>
