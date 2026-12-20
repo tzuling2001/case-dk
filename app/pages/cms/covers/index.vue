@@ -2,41 +2,70 @@
 definePageMeta({ layout: 'cms' })
 
 usePageSeo({
-  title: 'CMS · 翻唱',
-  description: '翻唱影片資料管理',
+  title: 'CMS · 翻唱 文案設定',
+  description: '首頁 Memories／翻唱區塊的文案設定',
   noIndex: true,
 })
 
-const supabase = useSupabase()
-const pending = ref(false)
-const message = ref('')
-const rows = ref([])
+const TABS = [
+  { to: '/cms/covers', label: '文案設定' },
+  { to: '/cms/covers/list', label: '翻唱列表' },
+]
 
-async function load() {
-  pending.value = true
-  message.value = ''
-  const { data, error } = await supabase
-    .from('covers')
-    .select('id, date, title, original, video_id')
-    .order('date', { ascending: false })
-
-  pending.value = false
-  if (error) {
-    message.value = error.message
-    rows.value = []
-    return
-  }
-  rows.value = data || []
+function clampWords(value) {
+  return value.trim().split(/\s+/).filter(Boolean).slice(0, 4).join(' ')
 }
 
-async function remove(row) {
-  if (!confirm(`確定刪除「${row.title}」？`)) return
-  const { error } = await supabase.from('covers').delete().eq('id', row.id)
-  if (error) {
-    message.value = error.message
+const supabase = useSupabase()
+const loading = ref(true)
+const saving = ref(false)
+const message = ref('')
+const error = ref('')
+const title = ref('')
+
+async function load() {
+  loading.value = true
+  message.value = ''
+  error.value = ''
+
+  const { data, error: fetchError } = await supabase
+    .from('site_settings')
+    .select('value')
+    .eq('key', 'memories')
+    .maybeSingle()
+
+  loading.value = false
+
+  if (fetchError) {
+    error.value = fetchError.message
     return
   }
-  rows.value = rows.value.filter(item => item.id !== row.id)
+
+  title.value = clampWords(String(data?.value?.title || ''))
+}
+
+async function save() {
+  saving.value = true
+  error.value = ''
+  message.value = ''
+  title.value = clampWords(title.value)
+
+  const { error: saveError } = await supabase
+    .from('site_settings')
+    .upsert({
+      key: 'memories',
+      value: { title: title.value },
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'key' })
+
+  saving.value = false
+
+  if (saveError) {
+    error.value = saveError.message
+    return
+  }
+
+  message.value = '已儲存'
 }
 
 onMounted(load)
@@ -44,80 +73,45 @@ onMounted(load)
 
 <template>
   <div class="space-y-6">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 class="font-serif text-3xl tracking-tight">
-          翻唱
-        </h1>
-        <p class="mt-1 text-sm text-[#525252]">共 {{ rows.length }} 筆</p>
-      </div>
-      <NuxtLink
-        to="/cms/covers/new"
-        class="border border-[#171717] bg-[#171717] px-4 py-2 text-sm text-white"
-      >
-        新增翻唱
-      </NuxtLink>
+    <div>
+      <h1 class="font-serif text-3xl tracking-tight">
+        翻唱
+      </h1>
+      <p class="mt-1 text-sm text-[#525252]">
+        首頁 Memories 區塊的文案設定與翻唱列表
+      </p>
     </div>
 
-    <div class="flex flex-wrap items-center gap-3">
+    <CmsSubTabs :tabs="TABS" />
+
+    <p v-if="message" class="text-sm text-emerald-700">{{ message }}</p>
+    <p v-if="loading" class="text-sm text-[#525252]">載入中…</p>
+
+    <section v-else class="w-full max-w-md space-y-4 border border-[#d4d4d4] bg-white p-5 sm:p-6">
+      <h2 class="text-base font-medium">首頁標題（memories）</h2>
+      <p class="text-xs text-[#a3a3a3]">
+        這段文案跟「翻唱列表」的影片是同一個首頁區塊（Memories），所以放在同一個分類底下管理。用空白分隔每個單字，前台會依序排進 4 欄，最多 4 個單字。
+      </p>
+
+      <label class="block space-y-1.5 text-sm">
+        <span class="text-[#525252]">標題（用空白分隔，最多 4 個單字）</span>
+        <input
+          v-model="title"
+          placeholder="Memories of DOKYEOM"
+          class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
+        >
+      </label>
+
+      <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
+
       <button
         type="button"
-        class="border border-[#d4d4d4] bg-white px-3 py-2 text-sm transition-colors hover:border-[#171717]"
-        :disabled="pending"
-        @click="load"
+        class="border border-[#171717] bg-[#171717] px-4 py-2 text-sm text-white transition-opacity disabled:opacity-50"
+        :disabled="saving"
+        @click="save"
       >
-        重新整理
+        {{ saving ? '儲存中…' : '儲存' }}
       </button>
-    </div>
-
-    <p v-if="message" class="text-sm text-red-600">{{ message }}</p>
-    <p v-else-if="pending" class="text-sm text-[#525252]">載入中…</p>
-
-    <div class="overflow-x-auto border border-[#d4d4d4] bg-white">
-      <table class="min-w-full text-left text-sm">
-        <thead class="border-b border-[#d4d4d4] bg-[#f5f5f5] text-[#525252]">
-          <tr>
-            <th class="px-3 py-3 font-medium">日期</th>
-            <th class="px-3 py-3 font-medium">標題</th>
-            <th class="px-3 py-3 font-medium">原唱</th>
-            <th class="px-3 py-3 font-medium">Video ID</th>
-            <th class="px-3 py-3 font-medium">操作</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="row in rows"
-            :key="row.id"
-            class="border-b border-[#e5e5e5] last:border-0"
-          >
-            <td class="whitespace-nowrap px-3 py-2 tabular-nums">{{ row.date }}</td>
-            <td class="max-w-md px-3 py-2 font-medium">{{ row.title }}</td>
-            <td class="px-3 py-2 text-[#525252]">{{ row.original || '—' }}</td>
-            <td class="whitespace-nowrap px-3 py-2 text-xs text-[#a3a3a3]">{{ row.video_id || '—' }}</td>
-            <td class="whitespace-nowrap px-3 py-2">
-              <div class="flex items-center gap-2">
-                <NuxtLink
-                  :to="`/cms/covers/${row.id}`"
-                  class="text-[#171717] underline-offset-2 hover:underline"
-                >
-                  編輯
-                </NuxtLink>
-                <button
-                  type="button"
-                  class="border border-red-300 px-2 py-1 text-xs text-red-600 transition-colors hover:bg-red-50"
-                  :disabled="pending"
-                  @click="remove(row)"
-                >
-                  刪除
-                </button>
-              </div>
-            </td>
-          </tr>
-          <tr v-if="!pending && !rows.length">
-            <td colspan="5" class="px-3 py-6 text-center text-[#a3a3a3]">尚無資料</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    </section>
   </div>
 </template>
