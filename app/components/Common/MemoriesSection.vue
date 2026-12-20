@@ -1,22 +1,42 @@
 <script setup>
-import lilySrc from '../../assets/image/memories/lily.png'
 import chevronSrc from '../../assets/image/memories/scroll-chevron.svg'
 
-const { $gsap: gsap, $ScrollTrigger: ScrollTrigger } = useNuxtApp()
+const props = defineProps({
+  // 資料來源資料表，欄位跟 covers 不同時用 mapItem 轉換
+  table: { type: String, default: 'covers' },
+  select: { type: String, default: 'id, date, title, original, video_id, thumb, url' },
+  // (row) => { id, date, title, original, image, url }；省略則比照 covers 的轉換方式
+  mapItem: { type: Function, default: null },
+  // 標題固定字詞；省略則讀 site_settings 的 memories.title
+  titleWords: { type: Array, default: null },
+  sectionId: { type: String, default: 'home' },
+})
 
-const STARTS = [1, 0.75, 0.55]
+const { $gsap: gsap, $ScrollTrigger: ScrollTrigger } = useNuxtApp()
 
 const supabase = useSupabase()
 const { settings } = useSiteSettings()
 const copy = computed(() => settings.value.memories || {})
-const titleWords = computed(() => String(copy.value.title || '').trim().split(/\s+/).filter(Boolean).slice(0, 4))
+const titleWords = computed(() => props.titleWords
+  ?? String(copy.value.title || '').trim().split(/\s+/).filter(Boolean).slice(0, 4))
 
-const { data: covers } = useAsyncData(
-  'covers',
+function defaultMapItem(c) {
+  return {
+    id: c.id,
+    date: String(c.date || '').replace(/-/g, '.'),
+    title: c.title,
+    original: String(c.original || '').split('·')[0].trim(),
+    image: c.thumb || (c.video_id ? `https://i.ytimg.com/vi/${c.video_id}/hqdefault.jpg` : ''),
+    url: c.url || (c.video_id ? `https://www.youtube.com/watch?v=${c.video_id}` : '#'),
+  }
+}
+
+const { data: rows } = useAsyncData(
+  `memories-grid-${props.table}`,
   async () => {
     const { data, error } = await supabase
-      .from('covers')
-      .select('id, date, title, original, video_id, thumb, url')
+      .from(props.table)
+      .select(props.select)
       .order('date', { ascending: false })
     if (error) throw error
     return data || []
@@ -24,108 +44,204 @@ const { data: covers } = useAsyncData(
   { default: () => [] },
 )
 
-const items = computed(() => covers.value.map(c => ({
-  id: c.id,
-  date: String(c.date || '').replace(/-/g, '.'),
-  title: c.title,
-  original: String(c.original || '').split('·')[0].trim(),
-  image: c.thumb || (c.video_id ? `https://i.ytimg.com/vi/${c.video_id}/hqdefault.jpg` : ''),
-  url: c.url || (c.video_id ? `https://www.youtube.com/watch?v=${c.video_id}` : '#'),
-})))
+const items = computed(() => rows.value.map(props.mapItem || defaultMapItem))
 
 const section = ref(null)
-const lineEls = []
+const grid = ref(null)
 
-function setLine(el, i) {
-  if (el) lineEls[i] = el
+// 底部列：捲動中下藏，停穩後再上移顯示
+// 門檻要夠大、idle 要長過 transition，避免觸控板慣性造成一直跳
+const SCROLL_DELTA = 40
+const IDLE_MS = 720
+const chromeVisible = ref(true)
+let lastY = 0
+let idleTimer = 0
+let scrollRaf = 0
+
+function setChromeVisible(next) {
+  if (chromeVisible.value === next) return
+  chromeVisible.value = next
 }
 
-function onScrollClick(e) {
-  e.preventDefault()
+function sampleScroll() {
+  scrollRaf = 0
+  const y = window.scrollY
+  const delta = Math.abs(y - lastY)
+  if (delta < SCROLL_DELTA) return
+
+  lastY = y
+  setChromeVisible(false)
+  window.clearTimeout(idleTimer)
+  idleTimer = window.setTimeout(() => {
+    lastY = window.scrollY
+    setChromeVisible(true)
+  }, IDLE_MS)
+}
+
+function onWindowScroll() {
+  if (scrollRaf) return
+  scrollRaf = window.requestAnimationFrame(sampleScroll)
+}
+
+function onScrollClick() {
   window.scrollBy({ top: window.innerHeight * 0.85, behavior: 'smooth' })
 }
 
-let triggers = []
+let ctx
+
+function setupMotion() {
+  ctx?.revert()
+  ctx = null
+
+  const root = section.value
+  const gridEl = grid.value
+  if (!root || !gridEl || !items.value.length) return
+
+  ctx = gsap.context(() => {
+    const cards = gridEl.querySelectorAll('[data-memory-card]')
+    gsap.set(cards, { opacity: 0, y: 20 })
+
+    ScrollTrigger.batch(cards, {
+      start: 'top 90%',
+      once: true,
+      onEnter: (batch) => {
+        gsap.to(batch, {
+          opacity: 1,
+          y: 0,
+          duration: 0.55,
+          stagger: 0.05,
+          ease: 'power2.out',
+          overwrite: 'auto',
+        })
+      },
+    })
+
+    // 欄縫線：由上往下長；只錯開 start，end 對齊內容底，避免滾到底仍長不滿
+    const lines = [...gridEl.querySelectorAll('[data-gutter-line]')]
+      .filter(line => getComputedStyle(line).display !== 'none')
+
+    lines.forEach((line, i) => {
+      const lag = i * 140
+      gsap.fromTo(
+        line,
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: gridEl,
+            start: `top+=${lag} 80%`,
+            end: 'bottom bottom',
+            scrub: 0.45,
+          },
+        },
+      )
+    })
+  }, root)
+}
 
 onMounted(async () => {
+  lastY = window.scrollY
+  window.addEventListener('scroll', onWindowScroll, { passive: true })
   await nextTick()
-  const el = section.value
-  if (!el) return
+  setupMotion()
+})
 
-  lineEls.forEach((line, i) => {
-    const tween = gsap.fromTo(
-      line,
-      {
-        scaleY: () => (STARTS[i] * window.innerHeight) / el.offsetHeight,
-        transformOrigin: 'top',
-      },
-      {
-        scaleY: 1,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: el,
-          start: 'top top',
-          end: 'bottom bottom',
-          scrub: true,
-          invalidateOnRefresh: true,
-        },
-      },
-    )
-    triggers.push(tween.scrollTrigger)
-  })
+watch(items, async () => {
+  await nextTick()
+  setupMotion()
 })
 
 onBeforeUnmount(() => {
-  triggers.forEach((t) => t?.kill())
-  triggers = []
+  window.removeEventListener('scroll', onWindowScroll)
+  window.clearTimeout(idleTimer)
+  if (scrollRaf) window.cancelAnimationFrame(scrollRaf)
+  ctx?.revert()
+  ctx = null
 })
 </script>
 
 <template>
   <section
-    id="home"
+    :id="sectionId"
     ref="section"
     class="relative min-h-screen bg-white font-helvetica text-black"
   >
+    <!-- sticky 視窗層：捲動中下藏、停穩上移；段尾隨內容離開，不另留空白 -->
     <div
-      class="pointer-events-none absolute inset-0 mix-blend-darken opacity-50"
-      aria-hidden="true"
-      style="background-image: url('/assets/paper-grain.svg'); background-size: 180px 180px"
-    />
-
-    <div
-      class="pointer-events-none absolute left-0 top-0 h-80 w-52 opacity-[0.19]"
-      aria-hidden="true"
+      class="pointer-events-none fixed inset-x-0 bottom-0 z-30 w-full pt-16 transition-transform duration-300 ease-out will-change-transform motion-reduce:transition-none"
+      :class="chromeVisible ? 'translate-y-0' : 'translate-y-full'"
+      style="background: linear-gradient(to top, #fff 0%, rgba(255,255,255,0.92) 45%, rgba(255,255,255,0.55) 72%, rgba(255,255,255,0) 100%)"
     >
-      <img
-        :src="lilySrc"
-        alt=""
-        class="size-full object-cover object-bottom opacity-[0.43]"
-        draggable="false"
+      <div
+        class="flex items-center justify-between px-6 pb-10 font-helvetica font-light text-xs text-black md:px-[4.9%] md:pb-12 md:text-sm"
       >
+        <p>Dokyeom Archive</p>
+        <button
+          type="button"
+          class="pointer-events-auto relative flex h-8 w-[104px] items-center justify-center rounded-full border border-black text-xl leading-none md:h-[37px] md:w-[123px] md:text-2xl"
+          @click="onScrollClick"
+        >
+          Scroll
+          <img
+            :src="chevronSrc"
+            alt=""
+            width="18"
+            height="6"
+            class="absolute left-1/2 top-full mt-[17px] -translate-x-1/2"
+            draggable="false"
+          >
+        </button>
+        <p>1997.02.18</p>
+      </div>
     </div>
 
     <div class="relative z-10 mx-auto pb-28 pt-28">
-      <!-- 跟 grid 同寬，對齊欄縫 -->
-      <div class="pointer-events-none absolute inset-0" aria-hidden="true">
-        <span
-          v-for="i in 3"
-          :key="i"
-          :ref="(el) => setLine(el, i - 1)"
-          class="absolute top-0 h-full w-px -translate-x-1/2 origin-top bg-black"
-          :style="{ left: `${(i / 4) * 100}%` }"
-        />
-      </div>
+      <div
+        ref="grid"
+        class="relative grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+      >
+        <!-- 欄縫：高度跟內容走，不另外撐高 -->
+        <div
+          class="pointer-events-none absolute inset-0 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+          aria-hidden="true"
+        >
+          <div class="relative">
+            <span
+              data-gutter-line
+              class="absolute right-0 top-0 h-full w-px origin-top bg-black"
+            />
+          </div>
+          <div class="relative">
+            <span
+              data-gutter-line
+              class="absolute right-0 top-0 h-full w-px origin-top bg-black max-md:hidden"
+            />
+          </div>
+          <div class="relative hidden md:block">
+            <span
+              data-gutter-line
+              class="absolute right-0 top-0 h-full w-px origin-top bg-black max-lg:hidden"
+            />
+          </div>
+          <div class="hidden lg:block" />
+        </div>
 
-      <div class="relative grid grid-cols-4">
-        <h1 class="col-span-4 mb-10 grid grid-cols-4 text-[clamp(32px,4vw,48px)] font-normal leading-none">
-          <span v-for="(word, index) in titleWords" :key="index" class="px-4">{{ word }}</span>
+        <h1
+          class="col-span-2 mb-10 grid grid-cols-2 text-[clamp(32px,4vw,48px)] font-normal leading-none md:col-span-3 md:grid-cols-3 lg:col-span-4 lg:grid-cols-4"
+        >
+          <span
+            v-for="(word, index) in titleWords"
+            :key="index"
+            class="px-4"
+          >{{ word }}</span>
         </h1>
 
         <article
           v-for="item in items"
           :key="item.id"
-          class="min-w-0 px-4 pb-12"
+          data-memory-card
+          class="min-w-0 px-4 pb-12 will-change-transform"
         >
           <p class="mb-1.5 text-xs leading-none">{{ item.date }}</p>
           <a
@@ -135,6 +251,7 @@ onBeforeUnmount(() => {
             class="block aspect-[264/147] overflow-hidden bg-neutral-200 transition-opacity hover:opacity-80"
           >
             <img
+              v-if="item.image"
               :src="item.image"
               :alt="item.title"
               class="size-full object-cover"
@@ -148,25 +265,6 @@ onBeforeUnmount(() => {
             <span class="shrink-0 text-right">{{ item.original }}</span>
           </div>
         </article>
-      </div>
-    </div>
-
-    <div class="pointer-events-none fixed inset-x-0 bottom-0 z-30">
-      <div class="relative mx-auto flex h-[90px] items-end justify-between px-6 pb-10">
-        <p class="text-sm font-light">Dokyeom Archive</p>
-        <a
-          href="#home"
-          class="pointer-events-auto absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center transition-opacity hover:opacity-60"
-          @click="onScrollClick"
-        >
-          <span class="inline-flex h-8 w-[107px] items-center justify-center rounded-full border border-black bg-white text-[20px] font-light">
-            Scroll
-          </span>
-          <span class="mt-2 block w-[15px]" aria-hidden="true">
-            <img :src="chevronSrc" alt="" class="block h-auto w-full" draggable="false">
-          </span>
-        </a>
-        <p class="text-sm font-light">1997.02.18</p>
       </div>
     </div>
   </section>
