@@ -3,15 +3,12 @@ definePageMeta({ layout: 'cms' })
 
 usePageSeo({
   title: 'CMS · 共用設定',
-  description: '導覽列與首頁／footer 等共用文案管理',
+  description: '導覽列等共用文案管理',
   noIndex: true,
 })
 
 function emptyHeader() {
   return { title: '', social: { instagram: '', title: '' }, nav: [] }
-}
-function emptyMemories() {
-  return { title: '', of: '', name: '', footer_left: '', footer_right: '', scroll: '' }
 }
 
 const supabase = useSupabase()
@@ -21,7 +18,6 @@ const message = ref('')
 const errors = ref({})
 
 const header = ref(emptyHeader())
-const memories = ref(emptyMemories())
 
 async function load() {
   loading.value = true
@@ -43,7 +39,6 @@ async function load() {
     social: { ...emptyHeader().social, ...map.header?.social },
     nav: (map.header?.nav || []).map(item => ({ title: item.title || '', type: item.type || '', value: item.value || '' })),
   }
-  memories.value = { ...emptyMemories(), ...map.memories }
 
   errors.value = {}
 }
@@ -79,10 +74,6 @@ function saveHeader() {
   })
 }
 
-function saveMemories() {
-  save('memories', { ...memories.value })
-}
-
 onMounted(load)
 </script>
 
@@ -93,7 +84,7 @@ onMounted(load)
         共用設定
       </h1>
       <p class="mt-1 text-sm text-[#525252]">
-        導覽列、首頁／footer 等跨頁面共用文案，儲存後重新整理前台即可看到。
+        導覽列等跨頁面共用文案，儲存後重新整理前台即可看到。
       </p>
     </div>
 
@@ -180,67 +171,6 @@ onMounted(load)
           @click="saveHeader"
         >
           {{ saving === 'header' ? '儲存中…' : '儲存' }}
-        </button>
-      </section>
-
-      <!-- 首頁／Footer（Memories） -->
-      <section class="space-y-4 border border-[#d4d4d4] bg-white p-5 sm:p-6">
-        <h2 class="text-base font-medium">首頁／Footer 文案（memories）</h2>
-
-        <div class="grid gap-4 sm:grid-cols-2">
-          <label class="block space-y-1.5 text-sm">
-            <span class="text-[#525252]">標題（title）</span>
-            <input
-              v-model="memories.title"
-              class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
-            >
-          </label>
-          <label class="block space-y-1.5 text-sm">
-            <span class="text-[#525252]">of</span>
-            <input
-              v-model="memories.of"
-              class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
-            >
-          </label>
-          <label class="block space-y-1.5 text-sm">
-            <span class="text-[#525252]">姓名（name）</span>
-            <input
-              v-model="memories.name"
-              class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
-            >
-          </label>
-          <label class="block space-y-1.5 text-sm">
-            <span class="text-[#525252]">捲動提示（scroll）</span>
-            <input
-              v-model="memories.scroll"
-              class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
-            >
-          </label>
-          <label class="block space-y-1.5 text-sm">
-            <span class="text-[#525252]">頁尾左側（footer_left）</span>
-            <input
-              v-model="memories.footer_left"
-              class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
-            >
-          </label>
-          <label class="block space-y-1.5 text-sm">
-            <span class="text-[#525252]">頁尾右側（footer_right）</span>
-            <input
-              v-model="memories.footer_right"
-              class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
-            >
-          </label>
-        </div>
-
-        <p v-if="errors.memories" class="text-sm text-red-600">{{ errors.memories }}</p>
-
-        <button
-          type="button"
-          class="border border-[#171717] bg-[#171717] px-4 py-2 text-sm text-white transition-opacity disabled:opacity-50"
-          :disabled="saving === 'memories'"
-          @click="saveMemories"
-        >
-          {{ saving === 'memories' ? '儲存中…' : '儲存' }}
         </button>
       </section>
     </template>

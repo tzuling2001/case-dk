@@ -9,6 +9,7 @@ const STARTS = [1, 0.75, 0.55]
 const supabase = useSupabase()
 const { settings } = useSiteSettings()
 const copy = computed(() => settings.value.memories || {})
+const titleWords = computed(() => String(copy.value.title || '').trim().split(/\s+/).filter(Boolean).slice(0, 4))
 
 const { data: covers } = useAsyncData(
   'covers',
@@ -118,10 +119,7 @@ onBeforeUnmount(() => {
 
       <div class="relative grid grid-cols-4">
         <h1 class="col-span-4 mb-10 grid grid-cols-4 text-[clamp(32px,4vw,48px)] font-normal leading-none">
-          <span class="px-4">{{ copy.title }}</span>
-          <span></span>
-          <span class="px-4">{{ copy.of }}</span>
-          <span class="px-4">{{ copy.name }}</span>
+          <span v-for="(word, index) in titleWords" :key="index" class="px-4">{{ word }}</span>
         </h1>
 
         <article
@@ -155,20 +153,20 @@ onBeforeUnmount(() => {
 
     <div class="pointer-events-none fixed inset-x-0 bottom-0 z-30">
       <div class="relative mx-auto flex h-[90px] items-end justify-between px-6 pb-10">
-        <p class="text-sm font-light">{{ copy.footer_left }}</p>
+        <p class="text-sm font-light">Dokyeom Archive</p>
         <a
           href="#home"
           class="pointer-events-auto absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center transition-opacity hover:opacity-60"
           @click="onScrollClick"
         >
           <span class="inline-flex h-8 w-[107px] items-center justify-center rounded-full border border-black bg-white text-[20px] font-light">
-            {{ copy.scroll }}
+            Scroll
           </span>
           <span class="mt-2 block w-[15px]" aria-hidden="true">
             <img :src="chevronSrc" alt="" class="block h-auto w-full" draggable="false">
           </span>
         </a>
-        <p class="text-sm font-light">{{ copy.footer_right }}</p>
+        <p class="text-sm font-light">1997.02.18</p>
       </div>
     </div>
   </section>
