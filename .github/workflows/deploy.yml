@@ -22,9 +22,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22.12
-          cache: npm
-      - run: npm ci --legacy-peer-deps
-      - run: npm run generate
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      - run: yarn generate
       - name: Add .nojekyll
         run: touch .output/public/.nojekyll
       - uses: actions/upload-pages-artifact@v3

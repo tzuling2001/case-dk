@@ -24,27 +24,21 @@ function isActive(item) {
 <template>
   <header class="pointer-events-none fixed inset-x-0 h-[72px] top-0 z-50 text-white mix-blend-difference">
     <div
-      class="pointer-events-auto flex items-end flex-1 min-h-full justify-between font-dosis px-10 pb-4 lg:px-16"
+      class="pointer-events-auto flex items-start justify-between gap-6 px-6 pt-6 font-helvetica text-sm font-light leading-[17px] text-white md:px-[4.9vw] lg:grid lg:grid-cols-[14.96vw_1fr_auto] lg:gap-x-0 lg:pt-[38px]"
     >
-    <NuxtLink
-      to="/"
-      class=""
-    >
-      {{ title }}
-    </NuxtLink>
+      <NuxtLink to="/" class="shrink-0 transition-opacity hover:opacity-70">
+        {{ title }}
+      </NuxtLink>
 
-      <nav
-        aria-label="主選單"
-        class="hidden md:block"
-      >
-        <ul class="flex items-center gap-x-[42px]">
+      <nav aria-label="主選單" class="hidden min-w-0 pt-[17px] lg:block">
+        <ul class="flex flex-wrap items-center gap-x-6 gap-y-2">
           <li v-for="item in navItems" :key="`${item.title}-${item.value}`">
             <NuxtLink
               :to="hrefOf(item)"
-              class="inline-flex items-center gap-2 text-[13px] font-medium tracking-[0.04em] transition-opacity hover:opacity-70"
+              class="inline-flex items-center gap-3.5 transition-opacity hover:opacity-70"
               :aria-current="isActive(item) ? 'page' : undefined"
             >
-              <span class="size-1.5 shrink-0 bg-current" aria-hidden="true" />
+              <span class="size-1 shrink-0 bg-current" aria-hidden="true" />
               <span>{{ item.title }}</span>
             </NuxtLink>
           </li>
@@ -56,7 +50,7 @@ function isActive(item) {
         :href="social.instagram"
         target="_blank"
         rel="noopener noreferrer"
-        class="shrink-0 pt-[9px] text-[13px] font-medium tracking-[0.04em] transition-opacity hover:opacity-70"
+        class="shrink-0 transition-opacity hover:opacity-70"
       >
         {{ social.title }}
       </a>
