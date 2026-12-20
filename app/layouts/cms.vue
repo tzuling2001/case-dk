@@ -1,6 +1,7 @@
 <script setup>
 const NAV = [
   { to: '/cms/milestones', label: '里程碑' },
+  { to: '/cms/serenade', label: '小夜曲' },
   { to: '/cms/covers', label: '翻唱' },
   { to: '/cms/shared', label: '共用設定' },
 ]
