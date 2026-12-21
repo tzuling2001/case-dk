@@ -4,6 +4,8 @@ const siteName = process.env.NUXT_PUBLIC_APP_TITLE || ''
 const siteDescription = process.env.NUXT_PUBLIC_APP_DESC || ''
 const siteLang = process.env.NUXT_PUBLIC_APP_DEFAULT_LANG || 'zh-Hant'
 const isProd = process.env.NODE_ENV === 'production'
+const baseURL = process.env.NUXT_APP_BASE_URL || '/'
+const withBase = (path) => `${baseURL.replace(/\/$/, '')}${path}`
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -88,9 +90,9 @@ export default defineNuxtConfig({
         { name: 'color-scheme', content: 'light' },
       ],
       link: [
-        { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
-        { rel: 'apple-touch-icon', href: '/assets/lilies-logo.png' },
-        { rel: 'manifest', href: '/site.webmanifest' },
+        { rel: 'icon', type: 'image/x-icon', href: withBase('/favicon.ico') },
+        { rel: 'apple-touch-icon', href: withBase('/assets/lilies-logo.png') },
+        { rel: 'manifest', href: withBase('/site.webmanifest') },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         {
