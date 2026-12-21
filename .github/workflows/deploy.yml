@@ -28,6 +28,7 @@ jobs:
         env:
           NUXT_PUBLIC_SUPABASE_URL: ${{ secrets.NUXT_PUBLIC_SUPABASE_URL }}
           NUXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NUXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NUXT_APP_BASE_URL: /case-dk/
       - name: Add .nojekyll
         run: touch .output/public/.nojekyll
       - uses: actions/upload-pages-artifact@v3
