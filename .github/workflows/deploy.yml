@@ -25,6 +25,9 @@ jobs:
           cache: yarn
       - run: yarn install --frozen-lockfile
       - run: yarn generate
+        env:
+          NUXT_PUBLIC_SUPABASE_URL: ${{ secrets.NUXT_PUBLIC_SUPABASE_URL }}
+          NUXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NUXT_PUBLIC_SUPABASE_ANON_KEY }}
       - name: Add .nojekyll
         run: touch .output/public/.nojekyll
       - uses: actions/upload-pages-artifact@v3
