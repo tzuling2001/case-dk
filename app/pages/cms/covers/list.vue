@@ -181,22 +181,25 @@ onMounted(load)
     <div class="border border-[#d4d4d4] bg-white p-5 sm:p-6">
       <div class="flex items-center justify-between gap-4">
         <h2 class="font-serif text-lg tracking-tight">新增翻唱</h2>
-        <button
-          v-if="!addOpen"
-          type="button"
-          class="border border-[#171717] bg-[#171717] px-4 py-2 text-sm text-white"
-          @click="openAdd"
-        >
-          新增翻唱
-        </button>
-        <button
-          v-else
-          type="button"
-          class="text-sm text-[#525252] transition-opacity hover:opacity-70"
-          @click="closeAdd"
-        >
-          收合 ✕
-        </button>
+        <div class="flex items-center gap-2">
+          <CmsBatchImportButton schema-key="covers" @imported="load" />
+          <button
+            v-if="!addOpen"
+            type="button"
+            class="border border-[#171717] bg-[#171717] px-4 py-2 text-sm text-white"
+            @click="openAdd"
+          >
+            新增翻唱
+          </button>
+          <button
+            v-else
+            type="button"
+            class="text-sm text-[#525252] transition-opacity hover:opacity-70"
+            @click="closeAdd"
+          >
+            收合 ✕
+          </button>
+        </div>
       </div>
       <template v-if="addOpen">
         <p v-if="addMessage" class="mt-2 text-sm text-red-600">{{ addMessage }}</p>
@@ -221,7 +224,7 @@ onMounted(load)
       <input
         v-model="q"
         type="search"
-        placeholder="搜尋日期／標題／原唱"
+        placeholder="搜尋日期／名稱／Tag"
         class="min-w-[16rem] flex-1 border border-[#d4d4d4] bg-white px-3 py-2 text-sm outline-none focus:border-[#171717]"
       >
       <button
@@ -243,8 +246,8 @@ onMounted(load)
           <tr>
             <th class="px-3 py-3 font-medium">預覽</th>
             <th class="px-3 py-3 font-medium">日期</th>
-            <th class="px-3 py-3 font-medium">標題</th>
-            <th class="px-3 py-3 font-medium">原唱</th>
+            <th class="px-3 py-3 font-medium">名稱</th>
+            <th class="px-3 py-3 font-medium">Tag</th>
             <th class="px-3 py-3 font-medium">操作</th>
           </tr>
         </thead>
@@ -252,7 +255,8 @@ onMounted(load)
           <tr
             v-for="row in filtered"
             :key="row.id"
-            class="border-b border-[#e5e5e5] last:border-0"
+            class="cursor-pointer border-b border-[#e5e5e5] last:border-0 hover:bg-[#f5f5f5]"
+            @click="openEdit(row)"
           >
             <td class="px-3 py-2">
               <img
@@ -276,14 +280,14 @@ onMounted(load)
                 <button
                   type="button"
                   class="text-[#171717] underline-offset-2 hover:underline"
-                  @click="openEdit(row)"
+                  @click.stop="openEdit(row)"
                 >
                   編輯
                 </button>
                 <button
                   type="button"
                   class="text-red-600/80 underline-offset-2 hover:underline"
-                  @click="remove(row)"
+                  @click.stop="remove(row)"
                 >
                   刪除
                 </button>

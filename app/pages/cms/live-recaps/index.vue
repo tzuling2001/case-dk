@@ -12,7 +12,9 @@ function emptyForm() {
     name: '',
     date: '',
     tag: '',
-    members: '',
+    url: '',
+    description: '',
+    cover_img: '',
   }
 }
 
@@ -27,7 +29,7 @@ async function load() {
   message.value = ''
   const { data, error } = await supabase
     .from('live_recaps')
-    .select('id, name, date, tag, members, updated_at')
+    .select('id, name, date, tag, url, description, cover_img, updated_at')
     .order('date', { ascending: false })
 
   pending.value = false
@@ -43,7 +45,7 @@ const filtered = computed(() => {
   const needle = q.value.trim().toLowerCase()
   if (!needle) return rows.value
   return rows.value.filter((row) => {
-    return [row.date, row.name, row.tag, row.members]
+    return [row.date, row.name, row.tag, row.description]
       .filter(Boolean)
       .some(value => String(value).toLowerCase().includes(needle))
   })
@@ -72,7 +74,9 @@ async function createRow() {
     name: addForm.value.name,
     date: addForm.value.date,
     tag: addForm.value.tag || '',
-    members: addForm.value.members || null,
+    url: addForm.value.url || null,
+    description: addForm.value.description || '',
+    cover_img: addForm.value.cover_img || null,
     updated_at: new Date().toISOString(),
   }
   const { error } = await supabase.from('live_recaps').insert(payload)
@@ -100,7 +104,9 @@ function openEdit(row) {
     name: row.name || '',
     date: row.date || '',
     tag: row.tag || '',
-    members: row.members || '',
+    url: row.url || '',
+    description: row.description || '',
+    cover_img: row.cover_img || '',
   }
   editMessage.value = ''
   editOpen.value = true
@@ -119,7 +125,9 @@ async function saveEdit() {
     name: editForm.value.name,
     date: editForm.value.date,
     tag: editForm.value.tag || '',
-    members: editForm.value.members || null,
+    url: editForm.value.url || null,
+    description: editForm.value.description || '',
+    cover_img: editForm.value.cover_img || null,
     updated_at: new Date().toISOString(),
   }
   const { error } = await supabase
@@ -170,22 +178,25 @@ onMounted(load)
     <div class="border border-[#d4d4d4] bg-white p-5 sm:p-6">
       <div class="flex items-center justify-between gap-4">
         <h2 class="font-serif text-lg tracking-tight">新增直播回顧</h2>
-        <button
-          v-if="!addOpen"
-          type="button"
-          class="border border-[#171717] bg-[#171717] px-4 py-2 text-sm text-white"
-          @click="openAdd"
-        >
-          新增直播回顧
-        </button>
-        <button
-          v-else
-          type="button"
-          class="text-sm text-[#525252] transition-opacity hover:opacity-70"
-          @click="closeAdd"
-        >
-          收合 ✕
-        </button>
+        <div class="flex items-center gap-2">
+          <CmsBatchImportButton schema-key="live_recaps" @imported="load" />
+          <button
+            v-if="!addOpen"
+            type="button"
+            class="border border-[#171717] bg-[#171717] px-4 py-2 text-sm text-white"
+            @click="openAdd"
+          >
+            新增直播回顧
+          </button>
+          <button
+            v-else
+            type="button"
+            class="text-sm text-[#525252] transition-opacity hover:opacity-70"
+            @click="closeAdd"
+          >
+            收合 ✕
+          </button>
+        </div>
       </div>
       <template v-if="addOpen">
         <p v-if="addMessage" class="mt-2 text-sm text-red-600">{{ addMessage }}</p>
@@ -210,7 +221,7 @@ onMounted(load)
       <input
         v-model="q"
         type="search"
-        placeholder="搜尋日期／名稱／Tag／Members"
+        placeholder="搜尋日期／名稱／Tag／摘要"
         class="min-w-[16rem] flex-1 border border-[#d4d4d4] bg-white px-3 py-2 text-sm outline-none focus:border-[#171717]"
       >
       <button
@@ -230,10 +241,11 @@ onMounted(load)
       <table class="min-w-full text-left text-sm">
         <thead class="border-b border-[#d4d4d4] bg-[#f5f5f5] text-[#525252]">
           <tr>
+            <th class="px-3 py-3 font-medium">預覽</th>
             <th class="px-3 py-3 font-medium">日期</th>
             <th class="px-3 py-3 font-medium">名稱</th>
             <th class="px-3 py-3 font-medium">Tag</th>
-            <th class="px-3 py-3 font-medium">Members</th>
+            <th class="px-3 py-3 font-medium">摘要</th>
             <th class="px-3 py-3 font-medium">操作</th>
           </tr>
         </thead>
@@ -241,29 +253,41 @@ onMounted(load)
           <tr
             v-for="row in filtered"
             :key="row.id"
-            class="border-b border-[#e5e5e5] last:border-0"
+            class="cursor-pointer border-b border-[#e5e5e5] last:border-0 hover:bg-[#f5f5f5]"
+            @click="openEdit(row)"
           >
+            <td class="px-3 py-2">
+              <img
+                v-if="row.cover_img"
+                :src="row.cover_img"
+                alt=""
+                class="h-12 w-20 object-cover bg-neutral-200"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+              >
+              <span v-else class="text-xs text-[#a3a3a3]">無圖</span>
+            </td>
             <td class="whitespace-nowrap px-3 py-2 tabular-nums">{{ row.date }}</td>
             <td class="max-w-md px-3 py-2">
               <div class="font-medium">{{ row.name }}</div>
             </td>
             <td class="px-3 py-2 text-[#525252]">{{ row.tag || '—' }}</td>
             <td class="max-w-xs px-3 py-2 text-[#525252]">
-              <div class="line-clamp-1">{{ row.members || '—' }}</div>
+              <div class="line-clamp-1">{{ row.description || '—' }}</div>
             </td>
             <td class="whitespace-nowrap px-3 py-2">
               <div class="flex items-center gap-2">
                 <button
                   type="button"
                   class="text-[#171717] underline-offset-2 hover:underline"
-                  @click="openEdit(row)"
+                  @click.stop="openEdit(row)"
                 >
                   編輯
                 </button>
                 <button
                   type="button"
                   class="text-red-600/80 underline-offset-2 hover:underline"
-                  @click="remove(row)"
+                  @click.stop="remove(row)"
                 >
                   刪除
                 </button>
@@ -271,7 +295,7 @@ onMounted(load)
             </td>
           </tr>
           <tr v-if="!pending && !filtered.length">
-            <td colspan="5" class="px-3 py-10 text-center text-[#a3a3a3]">
+            <td colspan="6" class="px-3 py-10 text-center text-[#a3a3a3]">
               沒有符合的資料
             </td>
           </tr>

@@ -188,22 +188,25 @@ onMounted(load)
     <div class="border border-[#d4d4d4] bg-white p-5 sm:p-6">
       <div class="flex items-center justify-between gap-4">
         <h2 class="font-serif text-lg tracking-tight">新增里程碑</h2>
-        <button
-          v-if="!addOpen"
-          type="button"
-          class="border border-[#171717] bg-[#171717] px-4 py-2 text-sm text-white"
-          @click="openAdd"
-        >
-          新增里程碑
-        </button>
-        <button
-          v-else
-          type="button"
-          class="text-sm text-[#525252] transition-opacity hover:opacity-70"
-          @click="closeAdd"
-        >
-          收合 ✕
-        </button>
+        <div class="flex items-center gap-2">
+          <CmsBatchImportButton schema-key="milestones" @imported="load" />
+          <button
+            v-if="!addOpen"
+            type="button"
+            class="border border-[#171717] bg-[#171717] px-4 py-2 text-sm text-white"
+            @click="openAdd"
+          >
+            新增里程碑
+          </button>
+          <button
+            v-else
+            type="button"
+            class="text-sm text-[#525252] transition-opacity hover:opacity-70"
+            @click="closeAdd"
+          >
+            收合 ✕
+          </button>
+        </div>
       </div>
       <template v-if="addOpen">
         <p v-if="addMessage" class="mt-2 text-sm text-red-600">{{ addMessage }}</p>
@@ -259,7 +262,8 @@ onMounted(load)
           <tr
             v-for="row in filtered"
             :key="row.id"
-            class="border-b border-[#e5e5e5] last:border-0"
+            class="cursor-pointer border-b border-[#e5e5e5] last:border-0 hover:bg-[#f5f5f5]"
+            @click="openEdit(row)"
           >
             <td class="px-3 py-2">
               <img
@@ -285,14 +289,14 @@ onMounted(load)
                 <button
                   type="button"
                   class="text-[#171717] underline-offset-2 hover:underline"
-                  @click="openEdit(row)"
+                  @click.stop="openEdit(row)"
                 >
                   編輯
                 </button>
                 <button
                   type="button"
                   class="text-red-600/80 underline-offset-2 hover:underline"
-                  @click="remove(row)"
+                  @click.stop="remove(row)"
                 >
                   刪除
                 </button>

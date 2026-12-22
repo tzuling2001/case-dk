@@ -32,19 +32,16 @@ function onSubmit() {
 
 <template>
   <form class="space-y-5" @submit.prevent="onSubmit">
-    <label class="block space-y-1.5 text-sm">
-      <span class="text-[#525252]">日期（YYYY-MM-DD）</span>
-      <input
-        :value="form.date"
-        required
-        class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
-        placeholder="2025-12-14"
-        @input="patch('date', $event.target.value)"
-      >
-    </label>
+    <div class="block space-y-1.5 text-sm">
+      <span class="text-[#525252]">日期</span>
+      <CmsDatePicker
+        :model-value="form.date"
+        @update:model-value="patch('date', $event)"
+      />
+    </div>
 
     <label class="block space-y-1.5 text-sm">
-      <span class="text-[#525252]">標題</span>
+      <span class="text-[#525252]">名稱</span>
       <input
         :value="form.title"
         required
@@ -55,7 +52,7 @@ function onSubmit() {
     </label>
 
     <label class="block space-y-1.5 text-sm">
-      <span class="text-[#525252]">原唱</span>
+      <span class="text-[#525252]">Tag</span>
       <input
         :value="form.original"
         class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"

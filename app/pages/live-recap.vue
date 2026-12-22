@@ -7,8 +7,8 @@ function mapLiveRecap(row) {
     date: String(row.date || '').replace(/-/g, '.'),
     title: row.name,
     original: row.tag || '',
-    image: '',
-    url: '#',
+    image: row.cover_img || '',
+    url: row.url || '#',
   }
 }
 </script>
@@ -16,7 +16,7 @@ function mapLiveRecap(row) {
 <template>
   <CommonMemoriesSection
     table="live_recaps"
-    select="id, name, date, tag, members"
+    select="id, name, date, tag, url, cover_img"
     :map-item="mapLiveRecap"
     :title-words="['Live', 'Recap']"
     section-id="live-recap"
