@@ -277,7 +277,6 @@ onBeforeUnmount(() => {
   >
     <!-- skip to：sticky 不擋列表；底部熱區接 hover，面板再滑上來 -->
     <div
-      v-if="skipTo"
       class="group pointer-events-none sticky top-0 z-50 h-screen w-full"
     >
       <!-- 底部熱區：面板藏在畫面外時仍要接得到 hover -->

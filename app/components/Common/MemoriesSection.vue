@@ -49,40 +49,6 @@ const items = computed(() => rows.value.map(props.mapItem || defaultMapItem))
 const section = ref(null)
 const grid = ref(null)
 
-// 底部列：捲動中下藏，停穩後再上移顯示
-// 門檻要夠大、idle 要長過 transition，避免觸控板慣性造成一直跳
-const SCROLL_DELTA = 40
-const IDLE_MS = 720
-const chromeVisible = ref(true)
-let lastY = 0
-let idleTimer = 0
-let scrollRaf = 0
-
-function setChromeVisible(next) {
-  if (chromeVisible.value === next) return
-  chromeVisible.value = next
-}
-
-function sampleScroll() {
-  scrollRaf = 0
-  const y = window.scrollY
-  const delta = Math.abs(y - lastY)
-  if (delta < SCROLL_DELTA) return
-
-  lastY = y
-  setChromeVisible(false)
-  window.clearTimeout(idleTimer)
-  idleTimer = window.setTimeout(() => {
-    lastY = window.scrollY
-    setChromeVisible(true)
-  }, IDLE_MS)
-}
-
-function onWindowScroll() {
-  if (scrollRaf) return
-  scrollRaf = window.requestAnimationFrame(sampleScroll)
-}
-
 function onScrollClick() {
   window.scrollBy({ top: window.innerHeight * 0.85, behavior: 'smooth' })
 }
@@ -141,8 +107,6 @@ function setupMotion() {
 }
 
 onMounted(async () => {
-  lastY = window.scrollY
-  window.addEventListener('scroll', onWindowScroll, { passive: true })
   await nextTick()
   setupMotion()
 })
@@ -153,9 +117,6 @@ watch(items, async () => {
 })
 
 onBeforeUnmount(() => {
-  window.removeEventListener('scroll', onWindowScroll)
-  window.clearTimeout(idleTimer)
-  if (scrollRaf) window.cancelAnimationFrame(scrollRaf)
   ctx?.revert()
   ctx = null
 })
@@ -167,10 +128,9 @@ onBeforeUnmount(() => {
     ref="section"
     class="relative min-h-screen bg-white font-helvetica text-black"
   >
-    <!-- sticky 視窗層：捲動中下藏、停穩上移；段尾隨內容離開，不另留空白 -->
+    <!-- 固定在視窗底部 -->
     <div
-      class="pointer-events-none fixed inset-x-0 bottom-0 z-30 w-full pt-16 transition-transform duration-300 ease-out will-change-transform motion-reduce:transition-none"
-      :class="chromeVisible ? 'translate-y-0' : 'translate-y-full'"
+      class="pointer-events-none fixed inset-x-0 bottom-0 z-30 w-full pt-16"
       style="background: linear-gradient(to top, #fff 0%, rgba(255,255,255,0.92) 45%, rgba(255,255,255,0.55) 72%, rgba(255,255,255,0) 100%)"
     >
       <div
@@ -179,7 +139,7 @@ onBeforeUnmount(() => {
         <p>Dokyeom Archive</p>
         <button
           type="button"
-          class="pointer-events-auto relative flex h-8 w-[104px] items-center justify-center rounded-full border border-black text-xl leading-none md:h-[37px] md:w-[123px] md:text-2xl"
+          class="pointer-events-auto relative flex h-8 w-[104px] items-center justify-center rounded-full border border-black text-xl leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-[37px] md:w-[123px] md:text-2xl"
           @click="onScrollClick"
         >
           Scroll
@@ -190,6 +150,7 @@ onBeforeUnmount(() => {
             height="6"
             class="absolute left-1/2 top-full mt-[17px] -translate-x-1/2"
             draggable="false"
+            aria-hidden="true"
           >
         </button>
         <p>1997.02.18</p>

@@ -155,7 +155,6 @@ onBeforeUnmount(() => {
             <AtomDecoRollingCount :value="copy.day" :duration="0.6" />
           </h5>
           <button
-            v-if="skipTo"
             type="button"
             aria-label="快速跳轉至指定里程碑"
             class="uppercase border mb-2 bg-black border-black border-transparent text-white rounded-full p-2 text-[16px] font-light transition-all duration-300 hover:bg-white hover:text-black hover:border-black pointer-events-auto cursor-pointer"

@@ -184,9 +184,9 @@ onBeforeUnmount(() => {
             <!-- year grid  -->
             <div class="pointer-events-auto">
                 <CommonYearGrid
-                    :years="years"
-                    :active-year="copy.yearNum"
-                    @select="selectYear"
+                  :years="years"
+                  :active-year="copy.yearNum"
+                  @select="selectYear"
                 />
             </div>
         </div>
