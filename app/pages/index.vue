@@ -1,4 +1,8 @@
 <script setup>
+/**
+ * 首頁：Hero（含退伍倒數）→ 里程碑時間軸 → 百葉窗 → serenade。
+ * Hero 自帶捲動區間；百葉窗嵌在 serenade 裡，從時間軸底端到 serenade 頂端之間關上，關滿後就是 serenade 的背景。
+ */
 import serenadeBg from '~/assets/image/shrenade-bg.webp'
 
 usePageSeo()
@@ -6,7 +10,6 @@ usePageSeo()
 
 <template>
   <div>
-    <!-- Hero 自帶捲動區間，放在百葉窗容器外，不影響後面的 sticky -->
     <CommonHeroSection />
 
     <div class="relative w-full">

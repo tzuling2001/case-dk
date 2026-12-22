@@ -22,7 +22,13 @@ function isActive(item) {
 </script>
 
 <template>
-  <header class="pointer-events-none fixed inset-x-0 h-[72px] top-0 z-50 text-white mix-blend-difference">
+  <!--
+    Figma（1163 寬）：站名與 IG 在 top 38、左右 57（4.9vw，與 Hero 對齊）；主選單從 x 231 起排、比站名低 17px
+    白字＋difference：暗底顯示白色、白底自動轉黑
+    高度固定 72px：小夜曲的 sticky 標題以此為基準（top-[72px]）
+    主選單 lg 以上才顯示（5 項在平板寬度會折成兩行）；手機／平板的選單等設計稿，目前只顯示站名與 IG
+  -->
+  <header class="pointer-events-none fixed inset-x-0 top-0 z-50 h-[72px] mix-blend-difference">
     <div
       class="pointer-events-auto flex items-start justify-between gap-6 px-6 pt-6 font-helvetica text-sm font-light leading-[17px] text-white md:px-[4.9vw] lg:grid lg:grid-cols-[14.96vw_1fr_auto] lg:gap-x-0 lg:pt-[38px]"
     >
