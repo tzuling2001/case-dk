@@ -118,8 +118,13 @@ function selectYear(year) {
   list.value?.scrollToYear(year)
 }
 
-function syncChromeHeight() {
-  chromeHeight.value = Math.round(chrome.value?.getBoundingClientRect().height ?? 0)
+// chromeHeight 會改變 timeline 的 marginTop，要等畫面套用後再 refresh，否則 ScrollTrigger 量到的是舊版面
+async function syncChromeHeight() {
+  const height = Math.round(chrome.value?.getBoundingClientRect().height ?? 0)
+  if (height === chromeHeight.value) return
+  chromeHeight.value = height
+  await nextTick()
+  ScrollTrigger.refresh()
 }
 
 watch(activeView, async () => {
@@ -130,7 +135,7 @@ watch(activeView, async () => {
 onMounted(async () => {
   await loadMilestones()
   await nextTick()
-  syncChromeHeight()
+  await syncChromeHeight()
   ScrollTrigger.refresh()
 
   if (chrome.value && typeof ResizeObserver !== 'undefined') {
