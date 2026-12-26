@@ -8,11 +8,11 @@ import homeData from '../../assets/data/home.json'
 
 const { hero } = homeData
 const { app } = useRuntimeConfig()
+const videos = useHomeVideos()
 const asset = (path) => withBase(app.baseURL, path)
 
 const sectionRef = ref(null)
 const stageRef = ref(null)
-const videoRef = ref(null)
 const titleStartRef = ref(null)
 const titleEndRef = ref(null)
 const bottomBarRef = ref(null)
@@ -24,9 +24,12 @@ const stacked = useMediaQuery(STACKED_LAYOUT_QUERY)
 const md = useMediaQuery(MD_QUERY)
 const now = useNow()
 
-// 第一張固定是背景影片，其餘為 JSON 設定的圖片
-const imageCards = hero.cards
-const cardCount = imageCards.length + 1
+// 第一張固定是背景影片，其餘為 JSON 設定的卡片：type 為 video 時播影片（網址來自後台，slot 對應位置），否則為圖片
+const imageCards = computed(() =>
+  hero.cards.map((card) => (card.slot ? { ...card, ...videos.value[card.slot] } : card)),
+)
+const isVideoCard = (card) => card.type === 'video'
+const cardCount = hero.cards.length + 1
 const lastIndex = cardCount - 1
 
 // 減少動態效果時不做連續動畫，只在開場與最後畫面之間切換
@@ -83,15 +86,8 @@ const shouldPlay = computed(
   () => inView.value && !reducedMotion.value && frame.value.videoVisible,
 )
 
-const syncPlayback = (play) => {
-  const video = videoRef.value
-  if (!video) return
-  if (play) video.play().catch(() => {})
-  else video.pause()
-}
-
-watch(shouldPlay, syncPlayback)
-onMounted(() => syncPlayback(shouldPlay.value))
+// 卡片影片：Hero 在畫面內就播放，捲離畫面就暫停
+const shouldPlayCards = computed(() => inView.value && !reducedMotion.value)
 
 const scrollPastHero = () => {
   const { bottom } = sectionRef.value.getBoundingClientRect()
@@ -120,18 +116,7 @@ const scrollPastHero = () => {
           class="absolute left-0 top-0 overflow-hidden will-change-transform"
           :style="cardStyle(0)"
         >
-          <video
-            ref="videoRef"
-            class="size-full object-cover"
-            :src="asset(hero.video.src)"
-            :poster="asset(hero.video.poster)"
-            :muted="true"
-            loop
-            playsinline
-            preload="metadata"
-            tabindex="-1"
-            aria-hidden="true"
-          />
+          <CommonBackgroundVideo v-bind="videos.hero" :playing="shouldPlay" />
           <div
             class="absolute inset-0 bg-ink/[.34] mix-blend-darken"
             :style="{ opacity: frame.videoOverlay }"
@@ -145,11 +130,18 @@ const scrollPastHero = () => {
 
         <div
           v-for="(card, index) in imageCards"
-          :key="card.src"
+          :key="card.slot || card.src"
           class="absolute left-0 top-0 overflow-hidden will-change-transform"
           :style="cardStyle(index + 1)"
         >
-          <img :src="asset(card.src)" :alt="card.alt" class="size-full object-cover" decoding="async">
+          <CommonBackgroundVideo
+            v-if="isVideoCard(card)"
+            :webm="card.webm"
+            :mp4="card.mp4"
+            :poster="card.poster"
+            :playing="shouldPlayCards"
+          />
+          <img v-else :src="asset(card.src)" :alt="card.alt" class="size-full object-cover" decoding="async">
           <div
             v-if="index + 1 === lastIndex"
             class="absolute inset-0 bg-ink/[.68] mix-blend-darken"

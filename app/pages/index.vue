@@ -2,10 +2,28 @@
 /**
  * 首頁：Hero（含退伍倒數）→ 里程碑時間軸 → 百葉窗 → serenade。
  * Hero 自帶捲動區間；百葉窗嵌在 serenade 裡，從時間軸底端到 serenade 頂端之間關上，關滿後就是 serenade 的背景。
+ * serenade 背景是影片：百葉窗用影片第一格（封面）關上，關滿的那一刻在同一層換成影片播放。
  */
-import serenadeBg from '~/assets/image/shrenade-bg.webp'
-
 usePageSeo()
+
+// 影片網址來自後台 /cms/videos；百葉窗用同一支影片的封面
+const videos = useHomeVideos()
+const serenadeVideo = computed(() => videos.value.serenade)
+const { app } = useRuntimeConfig()
+const blindImage = computed(() => withBase(app.baseURL, serenadeVideo.value.poster))
+
+const serenadeRef = ref(null)
+const { progress: serenadeProgress, inView: serenadeInView } = useScrollProgress(serenadeRef)
+const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+
+// serenade 頂端碰到視窗頂端＝百葉窗關滿（endPosition: top top），之後才顯示並播放影片
+const blindClosed = computed(() => serenadeInView.value && serenadeProgress.value > 0)
+const serenadePlaying = computed(() => blindClosed.value && !reducedMotion.value)
+
+// inView 在量到位置前預設為 true，所以要等掛載後才依它預載，否則 SSR 輸出的 HTML 一開始就是 preload="auto"
+const mounted = ref(false)
+onMounted(() => { mounted.value = true })
+const serenadePreload = computed(() => (mounted.value && serenadeInView.value ? 'auto' : 'none'))
 </script>
 
 <template>
@@ -19,17 +37,30 @@ usePageSeo()
       </div>
 
       <!-- 與 timeline-main 尾端重疊：sticky 錨在視窗中線，高度 50vh 讓底邊一路貼齊視窗底 -->
-      <div id="serenade" class="relative z-40 w-full">
+      <div id="serenade" ref="serenadeRef" class="relative z-40 w-full">
         <div class="pointer-events-none sticky top-1/2 z-[1] h-[50vh] w-full">
           <div class="absolute bottom-0 left-0 h-screen w-full">
             <CommonSectionBlind
               color="#3b82f6"
-              :image="serenadeBg"
+              :image="blindImage"
               startTrigger="#milestone"
               startPosition="bottom bottom"
               endTrigger="#serenade"
               endPosition="top top"
             />
+            <!-- 百葉窗關滿前透明；影片未播放時停在第一格，與封面相同，切換時看不出接縫 -->
+            <div
+              class="absolute inset-0 z-20"
+              :class="blindClosed ? 'opacity-100' : 'opacity-0'"
+              aria-hidden="true"
+            >
+              <CommonBackgroundVideo
+                v-bind="serenadeVideo"
+                :playing="serenadePlaying"
+                reset-on-pause
+                :preload="serenadePreload"
+              />
+            </div>
           </div>
         </div>
         <div class="relative z-10">

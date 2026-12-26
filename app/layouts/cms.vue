@@ -4,6 +4,7 @@ const NAV = [
   { to: '/cms/serenade', label: '小夜曲' },
   { to: '/cms/covers', label: '翻唱' },
   { to: '/cms/live-recaps', label: '直播回顧' },
+  { to: '/cms/videos', label: '首頁影片' },
   { to: '/cms/shared', label: '共用設定' },
 ]
 
