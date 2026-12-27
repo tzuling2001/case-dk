@@ -1,6 +1,6 @@
 <script setup>
 /**
- * 首頁 Hero：滿版影片 → 縮成卡片 → 卡片列往上捲 → 最後一張放大成滿版＋退伍倒數
+ * 首頁 Hero（768px 以上；手機版見 HeroMobile）：滿版影片 → 縮成卡片 → 卡片列往上捲 → 最後一張放大成滿版＋退伍倒數
  * 版面與每個進度的畫面由 utils/hero.js 的純函式計算；這裡只處理 DOM、播放與捲動
  * 設計稿：Figma「給TZ」25:76 → 25:1129 → 25:1237 → 25:117
  */
@@ -21,7 +21,6 @@ const { progress, inView } = useScrollProgress(sectionRef)
 const stageSize = useElementSize(stageRef)
 const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
 const stacked = useMediaQuery(STACKED_LAYOUT_QUERY)
-const md = useMediaQuery(MD_QUERY)
 const now = useNow()
 
 // 第一張固定是背景影片，其餘為 JSON 設定的卡片：type 為 video 時播影片（網址來自後台，slot 對應位置），否則為圖片
@@ -55,12 +54,12 @@ const measureChrome = () => {
   chrome.value = { titleStart, titleEnd, bottomBar }
 }
 
-watch([stageSize, stacked, md], measureChrome, { flush: 'post' })
+watch([stageSize, stacked], measureChrome, { flush: 'post' })
 
 const frame = computed(() =>
   heroFrame(
     effectiveProgress.value,
-    heroLayout(stageSize.value, { stacked: stacked.value, md: md.value, chrome: chrome.value }),
+    heroLayout(stageSize.value, { stacked: stacked.value, chrome: chrome.value }),
     cardCount,
   ),
 )
@@ -100,11 +99,10 @@ const scrollPastHero = () => {
 
 <template>
   <section
-    id="home"
     ref="sectionRef"
     aria-label="Until the Lilies Bloom"
     class="relative"
-    :class="reducedMotion ? 'h-[200vh]' : 'h-[300vh] md:h-[400vh]'"
+    :class="reducedMotion ? 'h-[200vh]' : 'h-[400vh]'"
   >
     <div
       ref="stageRef"
@@ -116,7 +114,7 @@ const scrollPastHero = () => {
           class="absolute left-0 top-0 overflow-hidden will-change-transform"
           :style="cardStyle(0)"
         >
-          <CommonBackgroundVideo v-bind="videos.hero" :playing="shouldPlay" />
+          <CommonBackgroundVideo v-bind="videos.hero" :playing="shouldPlay" preload="none" />
           <div
             class="absolute inset-0 bg-ink/[.34] mix-blend-darken"
             :style="{ opacity: frame.videoOverlay }"
@@ -140,6 +138,7 @@ const scrollPastHero = () => {
             :mp4="card.mp4"
             :poster="card.poster"
             :playing="shouldPlayCards"
+            preload="none"
           />
           <img v-else :src="asset(card.src)" :alt="card.alt" class="size-full object-cover" decoding="async">
           <div
@@ -156,7 +155,7 @@ const scrollPastHero = () => {
         :style="{ filter: `invert(${frame.ink})` }"
       >
         <span
-          class="absolute left-[2.5%] top-[54.2%] hidden size-1 bg-white md:landscape:block"
+          class="absolute left-[2.5%] top-[54.2%] hidden size-1 bg-white landscape:block"
           :style="{ opacity: frame.dot }"
           aria-hidden="true"
         />
@@ -164,7 +163,7 @@ const scrollPastHero = () => {
         <h1 :style="fadeStyle(frame.chrome)">
           <span
             ref="titleStartRef"
-            class="absolute left-6 top-[16%] inline-block text-[clamp(28px,3.44vw,40px)] leading-[1.2] md:left-[4.9%] landscape:top-[51%]"
+            class="absolute left-[4.9%] top-[16%] inline-block text-[clamp(28px,3.44vw,40px)] leading-[1.2] landscape:top-[51%]"
           >
             {{ hero.title.start }}
             <img
@@ -177,7 +176,7 @@ const scrollPastHero = () => {
           </span>
           <span
             ref="titleEndRef"
-            class="absolute right-6 top-[74%] inline-block text-[clamp(28px,3.44vw,40px)] leading-[1.2] md:right-[4.9%] landscape:top-[51%]"
+            class="absolute right-[4.9%] top-[74%] inline-block text-[clamp(28px,3.44vw,40px)] leading-[1.2] landscape:top-[51%]"
           >
             {{ hero.title.end }}
             <img
@@ -203,12 +202,12 @@ const scrollPastHero = () => {
 
         <div
           ref="bottomBarRef"
-          class="absolute inset-x-6 bottom-[52px] flex items-center justify-between text-xs md:inset-x-[4.9%] md:bottom-[6.5%] md:text-sm"
+          class="absolute inset-x-[4.9%] bottom-[6.5%] flex items-center justify-between text-sm"
         >
           <p>{{ hero.archive }}</p>
           <button
             type="button"
-            class="pointer-events-auto relative flex h-8 w-[104px] items-center justify-center rounded-full border border-white text-xl leading-none md:h-[37px] md:w-[123px] md:text-2xl"
+            class="pointer-events-auto relative flex h-[37px] w-[123px] items-center justify-center rounded-full border border-white text-2xl leading-none"
             :style="fadeStyle(frame.chrome)"
             @click="scrollPastHero"
           >

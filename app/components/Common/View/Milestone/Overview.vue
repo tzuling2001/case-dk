@@ -147,9 +147,9 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- Overview 專用：焦點日期 / 說明 / 快速跳轉 -->
-      <div class="pointer-events-none absolute flex justify-between inset-x-0 bottom-0 z-25 px-10 md:px-16 py-4">
-        <div class="flex items-end gap-2 leading-[1]">
-          <h5 class="flex items-center gap-1 text-[96px]">
+      <div class="pointer-events-none absolute flex justify-between gap-8 inset-x-0 bottom-0 z-25 px-10 md:px-16 py-4">
+        <div class="flex shrink-0 items-end gap-2 leading-[1]">
+          <h5 class="flex items-center gap-1 text-[clamp(56px,7.5vw,96px)]">
             <AtomDecoRollingCount :value="copy.year" :duration="0.6" />
             <p>.</p>
             <AtomDecoRollingCount :value="copy.day" :duration="0.6" />
@@ -164,7 +164,7 @@ onBeforeUnmount(() => {
           </button>
         </div>
 
-        <div v-if="copy.description" class="max-w-[560px]">
+        <div v-if="copy.description" class="min-w-0 max-w-[560px]">
           <AtomDecoHoverMarqueeText
             :text="copy.description"
             :lines="2"

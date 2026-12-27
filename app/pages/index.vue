@@ -28,7 +28,11 @@ const serenadePreload = computed(() => (mounted.value && serenadeInView.value ? 
 
 <template>
   <div>
-    <CommonHeroSection />
+    <!-- 兩種版型都輸出、用 CSS 切換：靜態 HTML 不知道裝置寬度，用 JS 切換會先閃過另一版 -->
+    <div id="home">
+      <CommonHeroMobile class="md:hidden" />
+      <CommonHeroSection class="hidden md:block" />
+    </div>
 
     <div class="relative w-full">
       <!-- 下層：時間軸 sticky 在這裡 -->

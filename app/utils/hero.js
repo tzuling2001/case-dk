@@ -12,8 +12,8 @@ import { clamp, easeInOutCubic, lerpRect, segment } from './motion.js'
 const FRAME = { width: 1163, height: 756 }
 // maxBottom：卡片下緣不超過底部列（Scroll 按鈕頂端）；量不到底部列時才用
 const CARD = { width: 542, height: 373, left: 373, top: 189, gap: 28, endTop: 245, maxBottom: 670 }
-// gutterRatio：md 以上（平板直拿）改用 57／1163，與 Header、標題、底部列的 4.9% 內距對齊
-const MOBILE = { gutter: 24, gutterRatio: 57 / 1163, gap: 16 }
+// 平板直拿：左右內距 57／1163，與 Header、標題、底部列的 4.9% 對齊
+const STACKED = { gutterRatio: 57 / 1163, gap: 16 }
 // 卡片與標題之間至少留的距離
 const TITLE_GAP = 16
 
@@ -26,14 +26,12 @@ export const HERO_PHASE = {
 }
 
 /**
- * 直向畫面（手機、平板直拿）改用堆疊版型：卡片垂直置中，標題拆到卡片上下
- * 橫向畫面（含寬度不到 768 的手機橫拿）一律左右排：標題在中段左右、卡片夾在中間
+ * 768px 以下改用 HeroMobile，這裡只處理平板與桌面
+ * 直向畫面（平板直拿）改用堆疊版型：卡片垂直置中，標題拆到卡片上下
+ * 橫向畫面一律左右排：標題在中段左右、卡片夾在中間
  * 用 media query 判斷，才會和元件的 Tailwind `landscape:` 一致（正方形在 CSS 算直向）
  */
 export const STACKED_LAYOUT_QUERY = '(orientation: portrait)'
-
-/** 對應 Tailwind 的 `md:` */
-export const MD_QUERY = '(min-width: 768px)'
 
 /**
  * @typedef {{ top: number, right: number, bottom: number, left: number }} Box 相對於舞台的位置
@@ -42,10 +40,10 @@ export const MD_QUERY = '(min-width: 768px)'
 
 /**
  * 堆疊版型：卡片垂直置中，上緣不碰 `Until the Lilies`、下緣不碰 `Bloom`
- * 手機以 24px、md 以上以 4.9% 為左右內距；畫面太扁時改由標題位置限制高度
+ * 左右內距 4.9%；畫面太扁時改由標題位置限制高度
  */
-const stackedLayout = ({ width, height }, { md, chrome }) => {
-  const gutter = md ? width * MOBILE.gutterRatio : MOBILE.gutter
+const stackedLayout = ({ width, height }, { chrome }) => {
+  const gutter = width * STACKED.gutterRatio
   const fullWidthHeight = ((width - gutter * 2) * CARD.height) / CARD.width
   const maxCardHeight = chrome
     ? 2 * (Math.min(height / 2 - chrome.titleStart.bottom, chrome.titleEnd.top - height / 2) - TITLE_GAP)
@@ -57,7 +55,7 @@ const stackedLayout = ({ width, height }, { md, chrome }) => {
     stage: { width, height },
     card: { left: (width - cardWidth) / 2, top, width: cardWidth, height: cardHeight },
     // 下一張從視窗底部外開始，Phase B 才捲進來，避免蓋住卡片下方的標題與底部文字
-    gap: Math.max(MOBILE.gap, height - top - cardHeight),
+    gap: Math.max(STACKED.gap, height - top - cardHeight),
     endTop: top,
   }
 }
@@ -65,7 +63,7 @@ const stackedLayout = ({ width, height }, { md, chrome }) => {
 /**
  * 左右版型：平常跟寬度縮放，水平中心維持設計稿比例
  * - 畫面太扁（例如 21:9）時限制高度，捲到最後一張時才不會壓到底部列
- * - 畫面太窄（例如手機橫拿 667×375）時限制寬度，卡片夾在兩段標題之間
+ * - 畫面太窄（例如 800×400）時限制寬度，卡片夾在兩段標題之間
  */
 const sideBySideLayout = ({ width, height }, { chrome }) => {
   const endTop = (CARD.endTop / FRAME.height) * height
@@ -100,8 +98,8 @@ const sideBySideLayout = ({ width, height }, { chrome }) => {
  * 依舞台尺寸算出卡片位置
  *
  * @param {{ width: number, height: number }} stage
- * @param {{ stacked: boolean, md: boolean, chrome: HeroChrome | null }} options
- *   stacked／md：是否符合 STACKED_LAYOUT_QUERY／MD_QUERY；chrome：量到的標題與底部列，量不到時為 null
+ * @param {{ stacked: boolean, chrome: HeroChrome | null }} options
+ *   stacked：是否符合 STACKED_LAYOUT_QUERY；chrome：量到的標題與底部列，量不到時為 null
  */
 export function heroLayout(stage, options) {
   return options.stacked ? stackedLayout(stage, options) : sideBySideLayout(stage, options)

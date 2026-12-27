@@ -6,7 +6,7 @@ const { hero } = homeData
 </script>
 
 <template>
-  <div class="relative flex flex-col z-10 w-full px-10 md:px-16 text-white min-h-screen pb-10 pt-[120px]">
+  <div class="relative flex flex-col z-10 w-full px-10 md:px-16 font-helvetica font-light text-white min-h-screen pb-10 pt-[120px]">
     <h2
       class="z-20 flex items-center text-[72px]"
     >

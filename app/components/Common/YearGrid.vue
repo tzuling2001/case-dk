@@ -31,7 +31,7 @@ const yearRows = computed(() => {
 
 <template>
   <table
-    class="pointer-events-auto border-separate border-spacing-x-8 border-spacing-y-5 text-center text-sm font-light"
+    class="pointer-events-auto w-full table-fixed text-center text-[10px] font-light md:w-auto md:table-auto md:border-separate md:border-spacing-x-8 md:border-spacing-y-5 md:text-sm"
     aria-label="年份"
   >
     <tbody>
@@ -40,13 +40,13 @@ const yearRows = computed(() => {
           <button
             v-if="year !== null"
             type="button"
-            class="relative inline-block transition-opacity hover:opacity-60"
+            class="relative inline-block py-2.5 transition-opacity hover:opacity-60 md:py-0"
             @click="emit('select', year)"
           >
             {{ year }}
             <span
               v-if="activeYear === year"
-              class="absolute left-1/2 top-[calc(100%+4px)] block h-px w-7 -translate-x-1/2 bg-black"
+              class="absolute left-1/2 bottom-1.5 block h-px w-5 -translate-x-1/2 bg-black md:bottom-auto md:top-[calc(100%+4px)] md:w-7"
               aria-hidden="true"
             />
           </button>

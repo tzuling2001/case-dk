@@ -221,7 +221,7 @@ onBeforeUnmount(() => {
               draggable="false"
             >
           </a>
-          <div class="mt-1.5 flex justify-between gap-2 text-[11px] font-thin leading-none">
+          <div class="mt-1.5 flex justify-between gap-2 text-[11px] font-light leading-none">
             <span class="min-w-0 truncate">{{ item.title }}</span>
             <span class="shrink-0 text-right">{{ item.original }}</span>
           </div>

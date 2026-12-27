@@ -158,7 +158,7 @@ onBeforeUnmount(() => {
         -->
         <div
             ref="chrome"
-            class="sticky top-0 z-50 w-full h-fit flex items-start justify-between gap-8 px-10 pt-[96px] pb-6 md:px-16 bg-gradient-to-b from-white from-[50%] to-transparent"
+            class="sticky top-0 z-50 w-full h-fit flex flex-col items-stretch justify-between gap-4 px-6 pt-[96px] pb-6 md:flex-row md:items-start md:gap-8 md:px-16 bg-gradient-to-b from-white from-[50%] to-transparent"
         >
             <!-- marks of years -->
             <div class="flex flex-col gap-5">
