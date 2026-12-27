@@ -65,6 +65,12 @@ const serenadePreload = computed(() => (mounted.value && serenadeInView.value ? 
                 :preload="serenadePreload"
               />
             </div>
+            <!-- 手機文字疊在影片上，壓暗 36%（設計稿 206:23）；關滿後才淡入，百葉窗與影片的銜接不受影響 -->
+            <div
+              class="absolute inset-0 z-30 bg-black/[.36] transition-opacity duration-500 md:hidden"
+              :class="blindClosed ? 'opacity-100' : 'opacity-0'"
+              aria-hidden="true"
+            />
           </div>
         </div>
         <div class="relative z-10">
@@ -72,5 +78,7 @@ const serenadePreload = computed(() => (mounted.value && serenadeInView.value ? 
         </div>
       </div>
     </div>
+
+    <CommonSiteCredits class="md:hidden" />
   </div>
 </template>
