@@ -13,6 +13,7 @@ const TABS = [
 ]
 
 const supabase = useSupabase()
+const { app } = useRuntimeConfig()
 const q = ref('')
 const pending = ref(false)
 const message = ref('')
@@ -63,6 +64,10 @@ const filtered = computed(() => {
 const mobileCount = computed(() => rows.value.filter(row => row.show_on_mobile).length)
 const mobileFull = computed(() => mobileCount.value >= MOBILE_LIST_LIMIT)
 const togglingId = ref(null)
+// 編輯中的這一筆不算在內，取消勾選後才能再勾回來
+const editMobileFull = computed(() =>
+  rows.value.filter(row => row.show_on_mobile && row.id !== editId.value).length >= MOBILE_LIST_LIMIT,
+)
 
 // 儲存前向資料庫確認目前筆數，避免多人同時勾選而超過；回傳錯誤訊息，空字串代表可以勾
 async function mobileLimitError(excludeId) {
@@ -325,7 +330,7 @@ onMounted(load)
             <td class="px-3 py-2">
               <img
                 v-if="row.cover_img"
-                :src="row.cover_img"
+                :src="withBase(app.baseURL, milestoneCover(row.cover_img))"
                 alt=""
                 class="h-12 w-20 object-cover bg-neutral-200"
                 loading="lazy"
@@ -410,7 +415,7 @@ onMounted(load)
               v-model="editForm"
               submit-label="儲存變更"
               :pending="editPending"
-              :mobile-full="mobileFull && !editForm.show_on_mobile"
+              :mobile-full="editMobileFull && !editForm.show_on_mobile"
               @submit="saveEdit"
             >
               <template #actions>

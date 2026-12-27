@@ -101,7 +101,7 @@ async function loadMilestones() {
         yearNum,
         brand,
         zh,
-        image: row.cover_img || '/assets/project-riso.png',
+        image: withBase(app.baseURL, milestoneCover(row.cover_img)),
         showOnMobile: Boolean(row.show_on_mobile),
       }
     })

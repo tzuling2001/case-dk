@@ -35,6 +35,8 @@ Figma `001` → 頁面「給TZ」，寬 360：
 | 套用範圍 | 768px 以下（Tailwind `md` 以下）；768px 以上不變，但平板（1024px 以下）沿用手機版選單 |
 | 字型 | Helvetica Neue：Apple 裝置用系統內建，其他裝置暫用 Inter；韓文統一用 Noto Sans KR。**備用字型等設計師確認**；Helvetica Neue 字型檔有版權，不放進 repo |
 
+平板的例外：換成 Helvetica Neue 後字變寬，里程碑標題由 48px 縮成 36px（維持一行）、小夜曲標題由 72px 改為 48px。
+
 ### 我的判讀（實作時採用，有誤請指正）
 
 1. **勾選只影響手機 List**：Overview 仍顯示全部 99 筆，桌面也不受影響。

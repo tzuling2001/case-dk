@@ -33,9 +33,9 @@ const { trackHeight, scrollToIndex } = useMilestoneScrub({
 })
 
 // 先載入前後幾張，換筆時才不會看到空白
-const nearbyImages = computed(() =>
-  props.items.slice(Math.max(index.value - 1, 0), index.value + 4).map((row) => row.image),
-)
+const nearbyImages = computed(() => [
+  ...new Set(props.items.slice(Math.max(index.value - 1, 0), index.value + 4).map((row) => row.image)),
+])
 
 watch(item, (value) => emit('focus', { index: index.value, item: value }), { immediate: true })
 

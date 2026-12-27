@@ -11,7 +11,7 @@ const { hero } = homeData
     <div class="h-header shrink-0" aria-hidden="true" />
     <h2
       id="serenade-title"
-      class="z-20 mb-10 break-keep text-[24px] leading-[1.2] md:mb-0 lg:text-[72px]"
+      class="z-20 mb-10 break-keep text-[24px] leading-[1.2] md:mb-0 md:text-[48px] lg:text-[72px]"
     >
       도겸X승관 <br class="md:hidden">1st Mini Album <br class="md:hidden">'소야곡'
     </h2>

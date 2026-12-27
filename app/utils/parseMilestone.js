@@ -17,6 +17,16 @@ export function parseMilestoneDate(date) {
   return { time: Number.NaN, year: '', day: '', yearNum: null }
 }
 
+const DEFAULT_COVER = '/assets/project-riso.webp'
+
+/**
+ * 里程碑的封面路徑：沒有封面用預設圖；資料庫裡既有的 project-riso.png（7.7MB）改用壓縮版
+ * 回傳的站內路徑要再經過 withBase
+ */
+export function milestoneCover(coverImg) {
+  return !coverImg || coverImg === '/assets/project-riso.png' ? DEFAULT_COVER : coverImg
+}
+
 /** 解析里程碑的 title 欄位（"Brand · 中文名"），回傳 brand 與中文說明。 */
 export function parseMilestoneTitle(title) {
   const parts = String(title || '').split(' · ').map(s => s.trim()).filter(Boolean)

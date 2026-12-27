@@ -29,7 +29,17 @@ function patch(key, value) {
   form.value = { ...form.value, [key]: value }
 }
 
+// 有填連結但不是所選平台能播放的格式；仍可儲存（前台會改成開新分頁），儲存前再確認一次
+const urlWarning = computed(() => {
+  const { url, platform } = form.value
+  if (!url || isPlayable({ url, platform })) return ''
+  return platform === 'spotify'
+    ? '這不是 Spotify 的分享連結，前台無法直接播放，點擊後會開新分頁到這個網址'
+    : '這不是 YouTube 影片連結，前台無法直接播放，點擊後會開新分頁到這個網址'
+})
+
 function onSubmit() {
+  if (urlWarning.value && !confirm(`${urlWarning.value}。\n\n確定要儲存嗎？`)) return
   emit('submit')
 }
 </script>
@@ -117,6 +127,9 @@ function onSubmit() {
         >
         <span v-if="form.platform === 'spotify'" class="block text-xs text-[#a3a3a3]">
           直接貼 Spotify 分享連結（點分享 → 複製連結）就好，不用貼嵌入用的 iframe 程式碼
+        </span>
+        <span v-if="urlWarning" class="block text-xs text-red-600" role="alert">
+          {{ urlWarning }}
         </span>
       </label>
     </div>

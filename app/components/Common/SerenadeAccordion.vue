@@ -91,7 +91,7 @@ const showCovers = computed(() => {
 // 依 episode.platform（後台選定）組出 YouTube 的內嵌播放網址；Spotify 改用官方 IFrame API（見下）
 const playingSrc = computed(() => toEmbedSrc(playingEpisode.value))
 // Spotify 的 iframe 跨網域、樣式不可控，改用官方建議的固定高度（352），不要硬塞進影片比例框
-const isSpotify = computed(() => playingEpisode.value?.platform === 'spotify')
+const isSpotify = computed(() => playingEpisode.value?.platform === 'spotify' && isPlayable(playingEpisode.value))
 
 // Spotify 的 iframe 跨網域，src 無法用 autoplay 參數；要點擊後自動播放只能用官方 Embed IFrame API 的 controller.play()
 const spotifyContainer = ref(null)
@@ -126,6 +126,7 @@ async function mountSpotify(uri) {
   if (spotifyController) {
     spotifyController.loadUri(uri)
     spotifyController.play()
+    coverFaded.value = true
     return
   }
   await nextTick()
@@ -141,7 +142,7 @@ async function mountSpotify(uri) {
 }
 
 watch(playingEpisode, (episode) => {
-  if (episode?.platform === 'spotify') {
+  if (isSpotify.value) {
     mountSpotify(spotifyUri(episode.url))
   }
   else {
@@ -184,6 +185,7 @@ function revealIncoming(src) {
 }
 
 function toggle(index) {
+  resetMobilePlayer()
   openIndex.value = openIndex.value === index ? -1 : index
 
   revealId += 1
@@ -213,7 +215,7 @@ const scrollByY = (delta) => {
 /** 從 element 頂端到播放器底端，要完整露出需要捲動多少；上緣依 element 的 scroll-margin-top 避開 Header */
 const measureReveal = (element) => {
   const { top } = element.getBoundingClientRect()
-  const slot = mobileSlot.value && rootEl.value?.querySelector(mobileSlot.value)
+  const slot = findSlot()
   const minTop = parseFloat(getComputedStyle(element).scrollMarginTop) || 0
   const bottom = slot ? slot.getBoundingClientRect().bottom : top
   return { top, minTop, delta: revealDelta({ top, bottom, minTop, maxBottom: window.innerHeight - REVEAL_GAP }) }
@@ -243,27 +245,128 @@ function onListLeave() {
   hoveredEpisodeUrl.value = ''
 }
 
-function onEpisodeClick(episode, event) {
-  if (isMobile.value) return playOnMobile(episode, event?.currentTarget)
+/**
+ * 不可播放的連結（例如 Weverse）：桌面整列是開新分頁的連結；
+ * 手機仍是按鈕，點了一樣展開封面，再由封面上的連結開新分頁
+ */
+const isExternalRow = (episode) => !isMobile.value && !isPlayable(episode)
+
+const episodeAttrs = (episode) => {
+  if (!isExternalRow(episode)) return { type: 'button', 'aria-label': episode.title }
+  const href = externalUrl(episode.url)
+  return href
+    ? { href, target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${episode.title}（開新分頁）` }
+    : { 'aria-label': episode.title }
+}
+
+/** 手機展開中的那一集若不可播放，封面要連到的網址 */
+const coverLink = computed(() => {
+  const episode = mobileSlot.value && mobileEpisode.value
+  return episode && !isPlayable(episode) ? externalUrl(episode.url) : ''
+})
+
+/** 手機點封面：和點上方的集數相同 */
+function onCoverClick() {
+  if (mobileSlot.value && mobileEpisode.value) onEpisodeClick(mobileEpisode.value)
+}
+
+function onEpisodeClick(episode) {
+  if (isMobile.value) return playOnMobile(episode)
+  // 同一集不會重新載入，封面也就不會再淡出，所以不重設
+  if (playingEpisodeUrl.value === episode.url) return
   coverFaded.value = false
   playingEpisodeUrl.value = episode.url
 }
 
-// 播放器離開上方的列時，下面的內容會往上縮；補回捲動距離，讓剛點的那一列停在原位
-async function playOnMobile(episode, row) {
-  if (playingEpisodeUrl.value === episode.url) return stopPlayback()
+/** 收起／展開播放器的時間（ms） */
+const COLLAPSE_MS = 280
+const EXPAND_MS = 380
+/** 已點選、正在等上一個播放器收起的集數；先反白讓人知道有點到 */
+const pendingEpisodeUrl = ref('')
+let mobileTaskId = 0
 
+const isCurrentEpisode = (episode) =>
+  (pendingEpisodeUrl.value || playingEpisodeUrl.value) === episode.url
+
+const findSlot = () => (mobileSlot.value ? rootEl.value?.querySelector(mobileSlot.value) : null)
+
+/** 高度動畫（不給 target 就展開到內容的自然高度）：內容固定在上緣，看起來是由下往上收、由上往下展開；中途再點一次會從目前高度接續 */
+async function animateHeight(element, duration, target) {
+  const from = element.getBoundingClientRect().height
+  // 先取消進行中的動畫再量，否則量到的會是動畫當下的高度
+  element.getAnimations().forEach(animation => animation.cancel())
+  element.style.height = ''
+  const to = target ?? element.getBoundingClientRect().height
+  element.style.height = `${to}px`
+  if (reducedMotion.value || from === to) return
+  await element
+    .animate([{ height: `${from}px` }, { height: `${to}px` }], { duration, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' })
+    .finished.catch(() => {})
+}
+
+// 收起播放器會讓整頁變短，靠近頁尾時瀏覽器會把捲動位置往回拉，畫面頓一下；切換期間先保住區塊高度
+const holdHeight = () => {
+  const root = rootEl.value
+  if (root && !root.style.minHeight) root.style.minHeight = `${root.getBoundingClientRect().height}px`
+}
+const releaseHeight = () => {
+  if (rootEl.value) rootEl.value.style.minHeight = ''
+}
+
+// 收起目前的播放器 → 移到點選的那一列並展開 → 捲到 Header 下方；中途點別集時，舊流程看到 id 不同就停止
+async function playOnMobile(episode) {
+  if (playingEpisodeUrl.value === episode.url && !pendingEpisodeUrl.value) return stopPlayback()
+
+  const id = ++mobileTaskId
   revealScrollId += 1
-  const top = row?.getBoundingClientRect().top
-  coverFaded.value = false
+  const previousSlot = findSlot()
+
+  if (mobileEpisode.value?.url !== episode.url) {
+    pendingEpisodeUrl.value = episode.url
+    holdHeight()
+    if (previousSlot) await animateHeight(previousSlot, COLLAPSE_MS, 0)
+    if (id !== mobileTaskId) return
+  }
+
+  // 收起途中點回原本那集時影片還在播，不會再觸發 load，封面要維持淡出
+  if (playingEpisodeUrl.value !== episode.url) coverFaded.value = false
   selectedEpisodeUrl.value = episode.url
   playingEpisodeUrl.value = episode.url
+  pendingEpisodeUrl.value = ''
+  const slot = findSlot()
+  if (slot && slot !== previousSlot) slot.style.height = '0px'
   await nextTick()
-  if (!row) return
-  window.scrollBy({ top: row.getBoundingClientRect().top - top, behavior: 'instant' })
-  // 播放器超出螢幕底部時，捲到剛好看得到整個播放器
-  scrollByY(measureReveal(row).delta)
+  if (id !== mobileTaskId || !slot) return
+  if (previousSlot && previousSlot !== slot) previousSlot.style.height = ''
+
+  if (slot.style.height) {
+    await animateHeight(slot, EXPAND_MS)
+    if (id !== mobileTaskId) return
+    slot.style.height = ''
+  }
+  releaseHeight()
+
+  const row = slot.previousElementSibling
+  const { top, minTop } = measureReveal(row)
+  scrollByY(top - minTop)
 }
+
+/** 切換分類或版型時中斷進行中的收起／展開，並清掉留在元素上的高度 */
+function resetMobilePlayer() {
+  mobileTaskId += 1
+  pendingEpisodeUrl.value = ''
+  releaseHeight()
+  rootEl.value?.querySelectorAll('[data-serenade-slot]').forEach((slot) => {
+    slot.getAnimations().forEach(animation => animation.cancel())
+    slot.style.height = ''
+  })
+}
+
+// 轉橫／轉直換版型時播放器會搬家，iframe 會重新載入、Spotify controller 會失效，所以先停止並清掉動畫狀態
+watch(isMobile, () => {
+  resetMobilePlayer()
+  stopPlayback()
+})
 
 // 手機封面跟著目前這一集走，不做 hover 的切換動畫
 watch([isMobile, mobileEpisode], () => {
@@ -360,23 +463,24 @@ onUnmounted(() => {
             <div class="-mx-8 min-h-0 overflow-hidden px-8 md:mx-0 md:px-0">
               <ul class="flex flex-col gap-[11px] pb-5 pt-3 md:gap-[22px] md:pb-8 md:pt-4">
                 <li v-for="(episode, episodeIndex) in category.episodes" :key="episode.url">
-                  <button
-                    type="button"
+                  <!-- 桌面：連結無法在頁面內播放（例如 Weverse）時改為外部連結 -->
+                  <component
+                    :is="isExternalRow(episode) ? 'a' : 'button'"
+                    v-bind="episodeAttrs(episode)"
                     class="-mx-8 flex h-[34px] scroll-mt-[calc(theme(spacing.header)+16px)] w-[calc(100%+4rem)] items-center px-8 text-xl leading-[1.15] transition-colors md:mx-0 md:h-auto md:w-auto md:items-start md:px-0 md:text-[clamp(16px,1.72vw,20px)] md:transition-opacity md:hover:opacity-70"
-                    :class="playingEpisodeUrl === episode.url
+                    :class="isCurrentEpisode(episode)
                       ? 'bg-bgc text-black md:bg-transparent md:text-white md:underline'
                       : 'md:opacity-70'"
-                    :aria-label="episode.title"
-                    :aria-current="playingEpisodeUrl === episode.url ? 'true' : undefined"
+                    :aria-current="isCurrentEpisode(episode) ? 'true' : undefined"
                     @mouseenter="onEpisodeHover(episode)"
                     @focus="onEpisodeHover(episode)"
-                    @click="onEpisodeClick(episode, $event)"
+                    @click="!isExternalRow(episode) && onEpisodeClick(episode)"
                   >
                     <span class="min-w-[174px] shrink-0 pr-3 text-left md:min-w-[clamp(140px,14.96vw,174px)]">{{ category.title }}</span>
                     <span class="truncate md:overflow-visible">#{{ episode.number }}</span>
-                  </button>
-                  <!-- 手機播放器的位置 -->
-                  <div :id="slotId(index, episodeIndex)" class="md:hidden" />
+                  </component>
+                  <!-- 手機播放器的位置；overflow-hidden 讓高度動畫能裁切內容 -->
+                  <div :id="slotId(index, episodeIndex)" data-serenade-slot class="overflow-hidden md:hidden" />
                 </li>
               </ul>
             </div>
@@ -387,14 +491,14 @@ onUnmounted(() => {
       <!-- 播放區：桌面在右欄（hover 換封面、點擊播放）；手機移到選中那一列下方 -->
       <Teleport :to="mobileSlot || 'body'" :disabled="!mobileSlot">
       <div
-        class="relative w-full min-w-0 overflow-hidden bg-black/50 md:sticky md:rounded-xl md:top-0 md:mt-20 md:col-span-5 md:block"
+        class="relative w-full min-w-0 overflow-hidden bg-black/50 md:sticky md:top-0 md:mt-20 md:col-span-5 md:block"
         :class="[
-          isSpotify ? 'h-[352px]' : 'aspect-[300/163] md:aspect-[15/8]',
+          isSpotify ? 'h-[352px]' : 'aspect-video',
           mobileSlot ? 'mb-1 mt-[15px]' : 'hidden md:block',
         ]"
       >
         <iframe
-          v-if="playingEpisode && !isSpotify"
+          v-if="playingSrc && !isSpotify"
           :key="playingEpisode.url"
           :src="playingSrc"
           :title="playingEpisode.title"
@@ -412,12 +516,22 @@ onUnmounted(() => {
           class="relative h-[352px] w-full"
         />
 
+        <!-- 不可播放的集數：蓋在封面上的外部連結 -->
+        <a
+          v-if="coverLink"
+          :href="coverLink"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="absolute inset-0 z-20"
+          :aria-label="`${mobileEpisode.title}（開新分頁）`"
+        />
+
         <!-- 手機點封面也能播放；鍵盤與螢幕閱讀器用上方的集數按鈕 -->
         <div
           class="absolute inset-0 z-10 overflow-hidden transition-opacity duration-500"
           :class="showCovers ? 'opacity-100' : 'pointer-events-none opacity-0'"
           aria-hidden="true"
-          @click="mobileSlot && mobileEpisode && onEpisodeClick(mobileEpisode)"
+          @click="onCoverClick"
         >
           <img
             v-if="baseSrc"
