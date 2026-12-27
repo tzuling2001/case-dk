@@ -27,6 +27,7 @@ function emptyForm() {
     url: '',
     cover_img: '',
     sort_order: 0,
+    show_on_mobile: false,
   }
 }
 
@@ -35,7 +36,7 @@ async function load() {
   message.value = ''
   const { data, error } = await supabase
     .from('milestones')
-    .select('id, date, category, title, description, url, cover_img, sort_order, updated_at')
+    .select('id, date, category, title, description, url, cover_img, sort_order, show_on_mobile, updated_at')
     .order('date', { ascending: false })
     .order('sort_order', { ascending: true })
 
@@ -58,6 +59,45 @@ const filtered = computed(() => {
   })
 })
 
+// 手機 List 顯示：最多 MOBILE_LIST_LIMIT 筆
+const mobileCount = computed(() => rows.value.filter(row => row.show_on_mobile).length)
+const mobileFull = computed(() => mobileCount.value >= MOBILE_LIST_LIMIT)
+const togglingId = ref(null)
+
+// 儲存前向資料庫確認目前筆數，避免多人同時勾選而超過；回傳錯誤訊息，空字串代表可以勾
+async function mobileLimitError(excludeId) {
+  const query = supabase
+    .from('milestones')
+    .select('id', { count: 'exact', head: true })
+    .eq('show_on_mobile', true)
+  const { count, error } = await (excludeId ? query.neq('id', excludeId) : query)
+  if (error) return error.message || '無法確認手機顯示筆數，請稍後再試'
+  return count >= MOBILE_LIST_LIMIT ? `手機最多顯示 ${MOBILE_LIST_LIMIT} 筆，請先取消一筆` : ''
+}
+
+async function toggleMobile(row, event) {
+  const checked = event.target.checked
+  message.value = ''
+  togglingId.value = row.id
+  const limitError = checked ? await mobileLimitError(row.id) : ''
+  const { error } = limitError
+    ? { error: { message: limitError } }
+    : await supabase
+      .from('milestones')
+      .update({ show_on_mobile: checked, updated_at: new Date().toISOString() })
+      .eq('id', row.id)
+  togglingId.value = null
+
+  if (error) {
+    // 沒存成功：把勾選框還原成資料庫的狀態
+    event.target.checked = row.show_on_mobile
+    if (limitError) await load()
+    message.value = error.message
+    return
+  }
+  rows.value = rows.value.map(item => (item.id === row.id ? { ...item, show_on_mobile: checked } : item))
+}
+
 // 新增（頁面最上方，預設收合）
 const addOpen = ref(false)
 const addForm = ref(emptyForm())
@@ -76,7 +116,11 @@ function closeAdd() {
 
 async function createRow() {
   addPending.value = true
-  addMessage.value = ''
+  addMessage.value = addForm.value.show_on_mobile ? await mobileLimitError() : ''
+  if (addMessage.value) {
+    addPending.value = false
+    return
+  }
   const payload = {
     ...addForm.value,
     category: addForm.value.category || null,
@@ -114,6 +158,7 @@ function openEdit(row) {
     url: row.url || '',
     cover_img: row.cover_img || '',
     sort_order: row.sort_order ?? 0,
+    show_on_mobile: Boolean(row.show_on_mobile),
   }
   editMessage.value = ''
   editOpen.value = true
@@ -127,7 +172,11 @@ function closeEdit() {
 async function saveEdit() {
   if (!editId.value) return
   editPending.value = true
-  editMessage.value = ''
+  editMessage.value = editForm.value.show_on_mobile ? await mobileLimitError(editId.value) : ''
+  if (editMessage.value) {
+    editPending.value = false
+    return
+  }
   const payload = {
     date: editForm.value.date,
     category: editForm.value.category || null,
@@ -136,6 +185,7 @@ async function saveEdit() {
     url: editForm.value.url || null,
     cover_img: editForm.value.cover_img || null,
     sort_order: editForm.value.sort_order ?? 0,
+    show_on_mobile: editForm.value.show_on_mobile,
     updated_at: new Date().toISOString(),
   }
   const { error } = await supabase
@@ -215,6 +265,7 @@ onMounted(load)
             v-model="addForm"
             submit-label="新增"
             :pending="addPending"
+            :mobile-full="mobileFull && !addForm.show_on_mobile"
             @submit="createRow"
           />
         </div>
@@ -224,6 +275,11 @@ onMounted(load)
     <div class="flex flex-wrap items-end justify-between gap-4">
       <p class="text-sm text-[#525252]">
         共 {{ rows.length }} 筆 · 顯示 {{ filtered.length }} 筆
+      </p>
+      <p class="text-sm" :class="mobileFull ? 'text-red-600' : 'text-[#525252]'">
+        手機顯示 {{ mobileCount }}／{{ MOBILE_LIST_LIMIT }} 筆
+        <span v-if="mobileFull">（已滿，請先取消一筆才能再勾）</span>
+        <span v-else-if="!mobileCount">（都沒勾時，手機顯示最新 {{ MOBILE_LIST_LIMIT }} 筆）</span>
       </p>
     </div>
 
@@ -255,6 +311,7 @@ onMounted(load)
             <th class="px-3 py-3 font-medium">日期</th>
             <th class="px-3 py-3 font-medium">分類</th>
             <th class="px-3 py-3 font-medium">標題</th>
+            <th class="whitespace-nowrap px-3 py-3 font-medium">手機顯示</th>
             <th class="px-3 py-3 font-medium">操作</th>
           </tr>
         </thead>
@@ -284,6 +341,16 @@ onMounted(load)
                 {{ row.description }}
               </div>
             </td>
+            <td class="px-3 py-2" @click.stop>
+              <input
+                type="checkbox"
+                class="size-4 accent-[#171717] disabled:opacity-40"
+                :checked="row.show_on_mobile"
+                :disabled="togglingId !== null || (mobileFull && !row.show_on_mobile)"
+                :aria-label="`於手機顯示：${row.title}`"
+                @change="toggleMobile(row, $event)"
+              >
+            </td>
             <td class="whitespace-nowrap px-3 py-2">
               <div class="flex items-center gap-2">
                 <button
@@ -304,7 +371,7 @@ onMounted(load)
             </td>
           </tr>
           <tr v-if="!pending && !filtered.length">
-            <td colspan="5" class="px-3 py-10 text-center text-[#a3a3a3]">
+            <td colspan="6" class="px-3 py-10 text-center text-[#a3a3a3]">
               沒有符合的資料
             </td>
           </tr>
@@ -343,6 +410,7 @@ onMounted(load)
               v-model="editForm"
               submit-label="儲存變更"
               :pending="editPending"
+              :mobile-full="mobileFull && !editForm.show_on_mobile"
               @submit="saveEdit"
             >
               <template #actions>

@@ -17,15 +17,11 @@ const props = defineProps({
 
 const emit = defineEmits(['focus'])
 
-const { $ScrollTrigger: ScrollTrigger } = useNuxtApp()
-
 // ===============================
 // Refs
 // ===============================
-let scrollTrigger = null
 const rail = ref(null)
 const timelineMain = ref(null)
-const timelineMainHeight = ref('100vh')
 const active = ref(null)
 
 // ===============================
@@ -53,13 +49,12 @@ function onFocus(payload) {
   emit('focus', payload)
 }
 
-function scrollToIndex(index) {
-  if (index < 0 || !scrollTrigger) return
-
-  const max = Math.max((rail.value?.itemCount || 1) - 1, 1)
-  const top = scrollTrigger.start + (index / max) * (scrollTrigger.end - scrollTrigger.start)
-  window.scrollTo({ top, behavior: 'smooth' })
-}
+const { trackHeight, scrollToIndex } = useMilestoneScrub({
+  track: timelineMain,
+  count: () => props.items.length,
+  distance: () => window.innerHeight * TIMELINE_SCROLL,
+  onProgress: (progress) => rail.value?.setProgress(progress),
+})
 
 function scrollToYear(year) {
   scrollToIndex(rail.value?.indexOfYear(year) ?? -1)
@@ -74,52 +69,7 @@ function selectSkipTo() {
   scrollToId(props.skipTo)
 }
 
-function killScrollTrigger() {
-  scrollTrigger?.kill()
-  scrollTrigger = null
-}
-
-async function setupOverviewScroll() {
-  killScrollTrigger()
-  timelineMainHeight.value = `${window.innerHeight * (1 + TIMELINE_SCROLL)}px`
-  await nextTick()
-
-  if (!timelineMain.value) return
-
-  scrollTrigger = ScrollTrigger.create({
-    trigger: timelineMain.value,
-    start: 'top center',
-    end: 'bottom bottom',
-    scrub: true,
-    invalidateOnRefresh: true,
-    onUpdate: self => rail.value?.setProgress(self.progress),
-  })
-
-  ScrollTrigger.refresh()
-  rail.value?.setProgress(scrollTrigger.progress)
-}
-
-// items 非同步載入時 onUpdate 不會重跑，依目前捲動位置對齊軌道即可
-watch(
-  () => props.items.length,
-  async (len) => {
-    if (!len || !scrollTrigger) return
-    await nextTick()
-    ScrollTrigger.refresh()
-    rail.value?.setProgress(scrollTrigger.progress)
-  },
-)
-
 defineExpose({ scrollToYear, scrollToId })
-
-// ===============================
-// Lifecycle
-// ===============================
-onMounted(() => setupOverviewScroll())
-
-onBeforeUnmount(() => {
-  killScrollTrigger()
-})
 </script>
 
 <template>
@@ -180,7 +130,7 @@ onBeforeUnmount(() => {
       id="timeline-main"
       ref="timelineMain"
       class="-mt-[100vh] w-full"
-      :style="{ height: timelineMainHeight }"
+      :style="{ height: trackHeight }"
     />
   </div>
 </template>

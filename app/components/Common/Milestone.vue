@@ -5,17 +5,25 @@ const route = useRoute()
 const router = useRouter()
 const supabase = useSupabase()
 const { settings } = useSiteSettings()
+const { app } = useRuntimeConfig()
 const { $ScrollTrigger: ScrollTrigger } = useNuxtApp()
 
 // ===============================
 // Refs
 // ===============================
+const root = ref(null)
 const overview = ref(null)
 const list = ref(null)
 const chrome = ref(null)
 const active = ref(null)
 const items = ref([])
 const chromeHeight = ref(0)
+/** sticky chrome 釘住的位置（手機扣掉 Header 高度，桌面為 0） */
+const chromeTop = ref(0)
+/** 手機 List 目前捲到的年份 */
+const listYear = ref(null)
+// 里程碑在掛載後才載入，靜態 HTML 沒有內容，所以這裡可以用 JS 切換版型
+const isMobile = useMediaQuery('(max-width: 767.98px)')
 
 let chromeResizeObserver = null
 
@@ -35,6 +43,14 @@ const years = computed(() => timeline.value.years || [])
 const skipTo = computed(() => timeline.value.skipTo || '')
 
 const activeView = computed(() => route.query.type || 'overview')
+
+const mobileItems = computed(() => mobileListItems(items.value))
+const isMobileList = computed(() => isMobile.value && activeView.value !== 'overview')
+const activeYear = computed(() => (isMobileList.value ? listYear.value : copy.value.yearNum))
+// 手機 List 只有部分項目，沒有資料的年份不能點
+const availableYears = computed(() =>
+  isMobileList.value ? [...new Set(mobileItems.value.map((item) => item.yearNum))] : null,
+)
 
 // ===============================
 // Derived（焦點內容，供 YearGrid 顯示用）
@@ -61,7 +77,8 @@ async function loadMilestones() {
   try {
     const { data, error } = await supabase
       .from('milestones')
-      .select('id, date, category, title, description, url, cover_img')
+      // 用 * 而不列欄位：正式資料庫還沒套用 show_on_mobile 的 migration 時，前台也能正常載入
+      .select('*')
       .order('date', { ascending: true })
       .order('sort_order', { ascending: false })
 
@@ -85,6 +102,7 @@ async function loadMilestones() {
         brand,
         zh,
         image: row.cover_img || '/assets/project-riso.png',
+        showOnMobile: Boolean(row.show_on_mobile),
       }
     })
   } catch (err) {
@@ -104,10 +122,23 @@ function selectView(label) {
   if (String(route.query.type || '').toLowerCase() === type) return
 
   active.value = null
-  router.replace({
+  return router.replace({
     query: { ...route.query, type },
     hash: route.hash,
   })
+}
+
+// 手機的 List 比 Overview 短很多，切換後要回到里程碑開頭，否則會直接落在小夜曲
+async function selectMobileView(label) {
+  await selectView(label)
+  await nextTick()
+  root.value?.scrollIntoView({ behavior: 'auto' })
+}
+
+// SKIP 的目標不在手機 List 裡：切到 Overview 再跳過去
+async function skipToOverview() {
+  await selectMobileView('overview')
+  overview.value?.scrollToId(skipTo.value, 'auto')
 }
 
 function selectYear(year) {
@@ -120,6 +151,7 @@ function selectYear(year) {
 
 // chromeHeight 會改變 timeline 的 marginTop，要等畫面套用後再 refresh，否則 ScrollTrigger 量到的是舊版面
 async function syncChromeHeight() {
+  if (chrome.value) chromeTop.value = parseFloat(getComputedStyle(chrome.value).top) || 0
   const height = Math.round(chrome.value?.getBoundingClientRect().height ?? 0)
   if (height === chromeHeight.value) return
   chromeHeight.value = height
@@ -127,8 +159,9 @@ async function syncChromeHeight() {
   ScrollTrigger.refresh()
 }
 
-watch(activeView, async () => {
+watch([activeView, isMobile], async () => {
   await nextTick()
+  await syncChromeHeight()
   ScrollTrigger.refresh()
 })
 
@@ -151,15 +184,30 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="relative w-full font-helvetica text-black">
+    <div ref="root" class="relative w-full bg-bgc-mist font-helvetica text-black md:bg-transparent">
+        <!-- 手機版區塊頂端的粗線；不佔高度，sticky 的計算才不會多出一段 -->
+        <div class="absolute inset-x-8 top-0 z-[51] h-[3px] bg-black md:hidden" aria-hidden="true" />
+        <!-- 手機版 List：chrome 釘在 Header 下方，用底色蓋住 Header 那一條，清單才不會從後面透出來 -->
+        <div v-if="isMobileList" class="sticky top-0 z-[49] -mb-header h-header bg-bgc-mist" aria-hidden="true" />
         <!--
+          手機：top 扣掉 Header 高度，padding-top 只對應設計稿間距；桌面：釘在頂端，白色漸層底會延伸到 Header 後面
           sticky 只負責「釘在視窗」；高度用 calc 扣掉 header，內層用 h-full，
           不要再套第二層 h-screen，否則 absolute bottom 會對到溢出去的 100vh。
         -->
         <div
             ref="chrome"
-            class="sticky top-0 z-50 w-full h-fit flex flex-col items-stretch justify-between gap-4 px-6 pt-[96px] pb-6 md:flex-row md:items-start md:gap-8 md:px-16 bg-gradient-to-b from-white from-[50%] to-transparent"
+            class="sticky top-header z-50 w-full h-fit md:top-0 flex flex-col items-stretch justify-between gap-2.5 px-8 pt-[23px] pb-5 md:flex-row md:items-start md:gap-8 md:px-16 md:pb-6 md:pt-[96px] md:bg-gradient-to-b md:from-white md:from-[50%] md:to-transparent"
+            :class="isMobileList ? 'bg-gradient-to-b from-bgc-mist from-[88%] to-transparent' : ''"
         >
+            <!-- 手機版 List 右上角的鈴蘭；Overview 的在 OverviewMobile 裡 -->
+            <img
+                v-if="isMobileList"
+                :src="withBase(app.baseURL, '/assets/milestone/lily-stem.webp')"
+                alt=""
+                width="98"
+                height="157"
+                class="pointer-events-none absolute right-0 top-[3px] -z-10 h-[157px] w-[98px] max-w-none opacity-[.07]"
+            >
             <!-- marks of years -->
             <div class="flex flex-col gap-5">
                 <CommonMarksOfYears
@@ -169,8 +217,8 @@ onBeforeUnmount(() => {
                 />
 
                 <nav
-                class="pointer-events-auto flex items-center gap-8 text-lg font-light"
-                aria-label="時間軸檢視"
+                  class="pointer-events-auto hidden items-center gap-8 text-lg font-light md:flex"
+                  aria-label="時間軸檢視"
                 >
                 <button
                     v-for="label in views"
@@ -190,20 +238,43 @@ onBeforeUnmount(() => {
             <div class="pointer-events-auto">
                 <CommonYearGrid
                   :years="years"
-                  :active-year="copy.yearNum"
+                  :active-year="activeYear"
+                  :available-years="availableYears"
                   @select="selectYear"
                 />
             </div>
         </div>
         <!-- 往上疊進 sticky chrome 佔位，高度由 ResizeObserver 量測 -->
         <div v-if="activeView === 'overview'" :style="timelinePullStyle">
+           <!-- 手機版 overview -->
+            <CommonViewMilestoneOverviewMobile
+              v-if="isMobile"
+              ref="overview"
+              :items="items"
+              :skip-to="skipTo"
+              :offset-top="chromeHeight"
+              @focus="onFocus"
+              @list="selectMobileView('list')"
+            />
+            <!-- 桌機版 overview -->
             <CommonViewMilestoneOverview
-            ref="overview"
-            :items="items"
-            :skip-to="skipTo"
-            @focus="onFocus"
+              v-else
+              ref="overview"
+              :items="items"
+              :skip-to="skipTo"
+              @focus="onFocus"
             />
         </div>
+        <CommonViewMilestoneListMobile
+        v-else-if="isMobile"
+        ref="list"
+        :items="mobileItems"
+        :skip-to="skipTo"
+        :scroll-offset="chromeTop + chromeHeight"
+        @year="listYear = $event"
+        @overview="selectMobileView('overview')"
+        @skip="skipToOverview"
+        />
         <CommonViewMilestoneList
         v-else
         ref="list"

@@ -12,6 +12,11 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  /** 手機顯示已達上限，且這一筆還沒勾選 */
+  mobileFull: {
+    type: Boolean,
+    default: false,
+  },
 })
 
 const emit = defineEmits(['update:modelValue', 'submit'])
@@ -101,6 +106,18 @@ function onSubmit() {
         class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
         @input="patch('sort_order', Number($event.target.value) || 0)"
       >
+    </label>
+
+    <label class="flex items-center gap-2 text-sm" :class="mobileFull ? 'text-[#a3a3a3]' : ''">
+      <input
+        type="checkbox"
+        class="size-4 accent-[#171717]"
+        :checked="form.show_on_mobile"
+        :disabled="mobileFull"
+        @change="patch('show_on_mobile', $event.target.checked)"
+      >
+      於手機 List 顯示
+      <span v-if="mobileFull" class="text-xs">（已滿 {{ MOBILE_LIST_LIMIT }} 筆，請先取消一筆）</span>
     </label>
 
     <div class="flex flex-wrap items-center gap-3 pt-2">

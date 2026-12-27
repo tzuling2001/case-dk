@@ -147,6 +147,7 @@ module.exports = {
       },
       spacing: {
         px: '1px',
+        header: '72px', // 固定在頂端的 CommonHeader 高度；內容要避開它時用 h-header／pt-header
         0: '0',
         0.5: '0.125rem',
         1: '0.25rem',
@@ -167,6 +168,7 @@ module.exports = {
         14: '3.5rem',
         15: '3.75rem',
         16: '4rem',
+        18: '4.5rem',
         20: '5rem',
         24: '6rem',
         28: '7rem',
