@@ -29,6 +29,13 @@ jobs:
           NUXT_PUBLIC_SUPABASE_URL: ${{ secrets.NUXT_PUBLIC_SUPABASE_URL }}
           NUXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NUXT_PUBLIC_SUPABASE_ANON_KEY }}
           NUXT_APP_BASE_URL: /case-dk/
+          # 站點識別（公開資訊；.env 不進 git，CI 只讀得到這裡設定的值）
+          NUXT_PUBLIC_APP_TITLE: '鈴音知春 · Until the Lilies Bloom'
+          NUXT_PUBLIC_APP_DESC: '李碩珉的舞台、聲音與照片日記。十八個開花階段，等待幸福歸來。'
+          NUXT_PUBLIC_APP_DEFAULT_LANG: zh-Hant
+          # 只填網域：nuxt-site-config 會自動接上 NUXT_APP_BASE_URL，填了子路徑 sitemap 會變成 /case-dk/case-dk
+          NUXT_PUBLIC_APP_URL: https://tzuling2001.github.io
+          NUXT_PUBLIC_APP_OG_IMAGE: /assets/key-visual.jpg
       - name: Add .nojekyll
         run: touch .output/public/.nojekyll
       - uses: actions/upload-pages-artifact@v3

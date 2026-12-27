@@ -6,6 +6,8 @@ const siteLang = process.env.NUXT_PUBLIC_APP_DEFAULT_LANG || 'zh-Hant'
 const isProd = process.env.NODE_ENV === 'production'
 const baseURL = process.env.NUXT_APP_BASE_URL || '/'
 const withBase = (path) => `${baseURL.replace(/\/$/, '')}${path}`
+// 含子路徑的完整站點網址（site.url 只填網域，nuxt-site-config 會自己接 baseURL）
+const siteRootUrl = `${siteUrl.replace(/\/$/, '')}${baseURL}`
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -57,6 +59,9 @@ export default defineNuxtConfig({
   },
 
   robots: {
+    // 搜尋引擎只讀網域根目錄的 /robots.txt，部署在子路徑時產生了也不會生效（模組也會報錯）
+    // 頁面層的 noindex meta 仍由 routeRules 的 robots 控制
+    robotsTxt: baseURL === '/',
     disallow: ['/old', '/cms', '/cms/**'],
   },
 
@@ -68,8 +73,8 @@ export default defineNuxtConfig({
     identity: {
       type: 'Organization',
       name: siteName,
-      url: siteUrl,
-      logo: `${siteUrl}/assets/lilies-logo.png`,
+      url: siteRootUrl,
+      logo: `${siteUrl.replace(/\/$/, '')}${withBase('/assets/lilies-logo.png')}`,
     },
   },
 

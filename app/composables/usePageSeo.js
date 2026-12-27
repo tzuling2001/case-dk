@@ -37,14 +37,19 @@ export function usePageSeo(input = {}) {
   const siteName = config.public.appTitle || ''
   const siteDesc = config.public.appDesc || ''
   const siteUrl = config.public.appUrl || ''
+  // 部署在子路徑（例如 /case-dk/）時，站內路徑都要接在 baseURL 後面
+  const siteRoot = siteUrl
+    ? `${siteUrl.replace(/\/$/, '')}${config.app.baseURL || '/'}`
+    : ''
   const siteLang = config.public.appDefaultLang || 'zh-Hant'
   const defaultImage = config.public.appOgImage || '/assets/key-visual.jpg'
 
   const resolveAbsoluteUrl = (pathOrUrl) => {
     if (!pathOrUrl) return undefined
     if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl
-    if (!siteUrl) return pathOrUrl
-    return new URL(pathOrUrl, siteUrl).href
+    if (!siteRoot) return pathOrUrl
+    // 去掉開頭的 /，讓 new URL 接在 siteRoot 的子路徑後面，而不是蓋掉它
+    return new URL(pathOrUrl.replace(/^\//, ''), siteRoot).href
   }
 
   const resolvedTitle = computed(() => {
@@ -67,6 +72,8 @@ export function usePageSeo(input = {}) {
   const ogType = input.type || 'website'
 
   useHead({
+    // 標題已在 resolvedTitle 組好「頁名 · 站名」，關掉 nuxt-seo-utils 預設的「%s | 站名」模板以免重複
+    titleTemplate: '%s',
     htmlAttrs: {
       lang: siteLang,
     },
