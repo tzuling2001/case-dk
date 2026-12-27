@@ -44,7 +44,11 @@ const { data: rows } = useAsyncData(
   { default: () => [] },
 )
 
-const items = computed(() => rows.value.map(props.mapItem || defaultMapItem))
+const items = computed(() => rows.value.map(props.mapItem || defaultMapItem).map(item => ({
+  ...item,
+  url: isSafeHref(item.url) ? item.url : '#',
+  image: isSafeHref(item.image) ? item.image : '',
+})))
 
 const section = ref(null)
 const grid = ref(null)

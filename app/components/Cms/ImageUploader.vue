@@ -32,7 +32,7 @@ async function uploadFile(file) {
   const { error } = await supabase.storage.from(props.bucket).upload(path, file)
   if (error) {
     uploading.value = false
-    uploadError.value = error.message
+    uploadError.value = toCmsErrorMessage(error)
     return
   }
 

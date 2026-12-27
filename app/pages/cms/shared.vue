@@ -28,7 +28,7 @@ async function load() {
   loading.value = false
 
   if (error) {
-    message.value = error.message
+    message.value = toCmsErrorMessage(error)
     return
   }
   const map = Object.fromEntries((data || []).map(row => [row.key, row.value]))
@@ -60,13 +60,23 @@ async function save(key, value) {
   saving.value = ''
 
   if (error) {
-    errors.value = { ...errors.value, [key]: error.message }
+    errors.value = { ...errors.value, [key]: toCmsErrorMessage(error) }
     return
   }
   message.value = `已儲存：${key}`
 }
 
 function saveHeader() {
+  if (!isSafeHref(header.value.social.instagram)) {
+    errors.value = { ...errors.value, header: 'Instagram 連結格式不正確，只允許 http(s) 網址' }
+    return
+  }
+  const badNavItem = header.value.nav.find(item => item.type === 'link' && !isSafeHref(item.value))
+  if (badNavItem) {
+    errors.value = { ...errors.value, header: `導覽項目「${badNavItem.title || badNavItem.value}」的連結格式不正確，只允許 http(s) 網址或站內路徑` }
+    return
+  }
+
   save('header', {
     title: header.value.title,
     social: { ...header.value.social },

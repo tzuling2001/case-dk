@@ -55,42 +55,48 @@ const copy = computed(() => {
 })
 
 // ===============================
-// Fetch（入口統一拉一次，傳給 layout）
+// Fetch（SSR／generate 階段就拉好，首頁 HTML 直接含資料）
 // ===============================
-async function loadMilestones() {
-  try {
+function mapMilestoneRow(row) {
+  const { time, year, day, yearNum } = parseMilestoneDate(row.date)
+  const { brand, zh } = parseMilestoneTitle(row.title)
+  const url = isSafeHref(row.url) ? row.url : ''
+  const coverImg = isSafeHref(row.cover_img) ? row.cover_img : ''
+
+  return {
+    id: row.id,
+    date: row.date,
+    category: row.category || '',
+    title: row.title || '',
+    description: row.description || '',
+    url,
+    time,
+    year,
+    day,
+    yearNum,
+    brand,
+    zh,
+    image: coverImg || '/assets/project-riso.png',
+  }
+}
+
+const { data: milestoneRows } = await useAsyncData(
+  'milestones',
+  async () => {
     const { data, error } = await supabase
       .from('milestones')
       .select('id, date, category, title, description, url, cover_img')
       .order('date', { ascending: true })
       .order('sort_order', { ascending: false })
-
     if (error) throw error
+    return data || []
+  },
+  { default: () => [] },
+)
 
-    items.value = (data || []).map((row) => {
-      const { time, year, day, yearNum } = parseMilestoneDate(row.date)
-      const { brand, zh } = parseMilestoneTitle(row.title)
-
-      return {
-        id: row.id,
-        date: row.date,
-        category: row.category || '',
-        title: row.title || '',
-        description: row.description || '',
-        url: row.url || '',
-        time,
-        year,
-        day,
-        yearNum,
-        brand,
-        zh,
-        image: row.cover_img || '/assets/project-riso.png',
-      }
-    })
-  } catch (err) {
-    console.error('[Milestone] milestones fetch failed', err)
-  }
-}
+watch(milestoneRows, (rows) => {
+  items.value = (rows || []).map(mapMilestoneRow)
+}, { immediate: true })
 
 // ===============================
 // fn
@@ -133,7 +139,6 @@ watch(activeView, async () => {
 })
 
 onMounted(async () => {
-  await loadMilestones()
   await nextTick()
   await syncChromeHeight()
   ScrollTrigger.refresh()

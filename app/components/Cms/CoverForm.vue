@@ -25,7 +25,14 @@ function patch(key, value) {
   form.value = { ...form.value, [key]: value }
 }
 
+const urlError = ref('')
+
 function onSubmit() {
+  if (!isSafeHref(form.value.url)) {
+    urlError.value = '影片連結格式不正確，只允許 http(s) 網址或站內路徑'
+    return
+  }
+  urlError.value = ''
   emit('submit')
 }
 </script>
@@ -45,6 +52,7 @@ function onSubmit() {
       <input
         :value="form.title"
         required
+        maxlength="200"
         class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
         placeholder="Die With A Smile"
         @input="patch('title', $event.target.value)"
@@ -55,6 +63,7 @@ function onSubmit() {
       <span class="text-[#525252]">Tag</span>
       <input
         :value="form.original"
+        maxlength="200"
         class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
         placeholder="Lady Gaga & Bruno Mars"
         @input="patch('original', $event.target.value)"
@@ -71,6 +80,7 @@ function onSubmit() {
         placeholder="https://www.youtube.com/watch?v=..."
         @input="patch('url', $event.target.value)"
       >
+      <p v-if="urlError" class="text-red-600">{{ urlError }}</p>
     </label>
 
     <div class="block space-y-1.5 text-sm">

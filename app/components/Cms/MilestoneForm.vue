@@ -25,7 +25,14 @@ function patch(key, value) {
   form.value = { ...form.value, [key]: value }
 }
 
+const urlError = ref('')
+
 function onSubmit() {
+  if (!isSafeHref(form.value.url)) {
+    urlError.value = '來源連結格式不正確，只允許 http(s) 網址或站內路徑'
+    return
+  }
+  urlError.value = ''
   emit('submit')
 }
 </script>
@@ -45,6 +52,7 @@ function onSubmit() {
         <span class="text-[#525252]">分類</span>
         <input
           :value="form.category"
+          maxlength="50"
           class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
           placeholder="回歸歌曲"
           @input="patch('category', $event.target.value)"
@@ -57,6 +65,7 @@ function onSubmit() {
       <input
         :value="form.title"
         required
+        maxlength="200"
         class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
         placeholder="Adore U · 17 CARAT"
         @input="patch('title', $event.target.value)"
@@ -68,6 +77,7 @@ function onSubmit() {
       <textarea
         :value="form.description"
         rows="4"
+        maxlength="1000"
         class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
         placeholder="短述內容"
         @input="patch('description', $event.target.value)"
@@ -83,6 +93,7 @@ function onSubmit() {
         placeholder="https://"
         @input="patch('url', $event.target.value)"
       >
+      <p v-if="urlError" class="text-red-600">{{ urlError }}</p>
     </label>
 
     <div class="block space-y-1.5 text-sm">

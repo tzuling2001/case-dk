@@ -6,3 +6,20 @@ const isAbsoluteUrl = (path) => /^(https?:)?\/\//.test(path)
  */
 export const withBase = (base, path) =>
   isAbsoluteUrl(path) ? path : `${base.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`
+
+const SAFE_PROTOCOLS = ['http:', 'https:']
+
+/**
+ * 判斷一個值能不能安全放進 href / src：只允許 http(s) 或站內 `/` 開頭路徑，
+ * 擋掉 javascript: / data: 等會被瀏覽器執行的協定。空值視為安全（由呼叫端決定要不要渲染）。
+ */
+export function isSafeHref(value) {
+  const v = String(value ?? '').trim()
+  if (!v) return true
+  if (v.startsWith('/') && !v.startsWith('//')) return true
+  try {
+    return SAFE_PROTOCOLS.includes(new URL(v).protocol)
+  } catch {
+    return false
+  }
+}

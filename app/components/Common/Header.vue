@@ -9,9 +9,11 @@ const navItems = computed(() => header.value.nav || [])
 const route = useRoute()
 
 function hrefOf(item) {
-  if (item.type === 'link') return item.value
+  if (item.type === 'link') return isSafeHref(item.value) ? item.value : '#'
   return `/#${item.value}`
 }
+
+const safeInstagram = computed(() => isSafeHref(social.value.instagram) ? social.value.instagram : '')
 
 function isActive(item) {
   if (item.type === 'link') {
@@ -52,8 +54,8 @@ function isActive(item) {
       </nav>
 
       <a
-        v-if="social.instagram"
-        :href="social.instagram"
+        v-if="safeInstagram"
+        :href="safeInstagram"
         target="_blank"
         rel="noopener noreferrer"
         class="shrink-0 transition-opacity hover:opacity-70"
