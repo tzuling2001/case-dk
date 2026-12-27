@@ -6,6 +6,8 @@ const siteLang = process.env.NUXT_PUBLIC_APP_DEFAULT_LANG || 'zh-Hant'
 const isProd = process.env.NODE_ENV === 'production'
 const baseURL = process.env.NUXT_APP_BASE_URL || '/'
 const withBase = (path) => `${baseURL.replace(/\/$/, '')}${path}`
+// 含子路徑的完整站點網址（site.url 只填網域，nuxt-site-config 會自己接 baseURL）
+const siteRootUrl = `${siteUrl.replace(/\/$/, '')}${baseURL}`
 
 if (!process.env.NUXT_PUBLIC_SUPABASE_URL || !process.env.NUXT_PUBLIC_SUPABASE_ANON_KEY) {
   throw new Error(
@@ -83,6 +85,7 @@ export default defineNuxtConfig({
   },
 
   robots: {
+    robotsTxt: baseURL === '/',
     disallow: ['/cms', '/cms/**'],
   },
 
@@ -94,8 +97,8 @@ export default defineNuxtConfig({
     identity: {
       type: 'Organization',
       name: siteName,
-      url: siteUrl,
-      logo: `${siteUrl}/assets/lilies-logo.png`,
+      url: siteRootUrl,
+      logo: `${siteUrl.replace(/\/$/, '')}${withBase('/assets/lilies-logo.png')}`,
     },
   },
 

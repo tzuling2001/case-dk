@@ -30,6 +30,7 @@
     "@rollup/rollup-linux-x64-gnu": "^4.63.4"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "tailwindcss-animate": "^1.0.7"
   },
   "resolutions": {

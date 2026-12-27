@@ -4,6 +4,10 @@
 
 本專案統一使用 **Yarn 1（classic）** 管理套件，請勿使用 npm / pnpm / bun，也不要提交 `package-lock.json`。
 
+## Node 版本
+
+建議使用 Node 24.x（開發機目前用 24.24.0）。
+
 ## Setup
 
 ```bash
@@ -30,9 +34,9 @@ make db-down    # 關閉
 2. 瀏覽器 DevTools → Network，篩選 `rest/v1`／`auth/v1`，看 Request URL 的 host。
 3. 另開一個不中斷主線 dev server 的暫時 server：
    ```bash
-   NUXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 \
-   NUXT_PUBLIC_SUPABASE_ANON_KEY=<本機 ANON_KEY，見 make db-status> \
-   NUXT_IGNORE_LOCK=1 yarn dev --port 3005
+    NUXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 \
+    NUXT_PUBLIC_SUPABASE_ANON_KEY=<本機 ANON_KEY，見 make db-status> \
+    NUXT_IGNORE_LOCK=1 yarn dev --port 3005
    ```
 
 ## Development Server
