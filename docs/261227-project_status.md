@@ -1,7 +1,5 @@
 # 專案現況與架構整理（2026-12-27）
 
-> 安全性待辦清單見 `SECURITY_TODO.md`，本文件不重複列出細節。
-
 ## 一、架構
 
 ```
@@ -57,7 +55,7 @@ Nuxt 4（ssr: true，但以 `yarn generate` 產出靜態站）
 | 後台功能 | 里程碑／翻唱／小夜曲／直播回顧／首頁影片／共用設定的列表、新增、編輯、刪除頁面；列表頁皆已套用資料庫層真分頁（`useCmsPage.js`） |
 | 操作稽核 | `cms_audit_log` 表 + 觸發器記錄六張可寫表的異動；`cms/audit-log` 頁面可查詢 |
 | 前台串接 | Header、Milestone、MemoriesSection（`/covers`、`/live-recap`）皆為 SSR／generate 階段讀取 |
-| 安全性 | `SECURITY_TODO.md` 的 P0／P1／P2 全部項目已完成 |
+| 安全性 | P0／P1／P2 全部項目已完成（RLS 收緊、URL 協定檢查、欄位長度約束、CSP、依賴漏洞修復、金鑰稽核、濫用防護現況確認等） |
 | CI 部署流程 | `deploy.yml` 使用 Yarn、Node 24、`NUXT_APP_BASE_URL` 子路徑設定；`NUXT_PUBLIC_SUPABASE_URL`／`NUXT_PUBLIC_SUPABASE_ANON_KEY` 兩個 GitHub Secrets 已設定 |
 | 舊版清理 | `/old` 頁面與相關遺留檔案（`app/data/{data,media,index}.js`、`app/scripts/experience.js`、`scripts/generate-milestones-seed.mjs`）已移除 |
 
