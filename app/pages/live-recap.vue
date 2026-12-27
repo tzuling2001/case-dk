@@ -11,14 +11,28 @@ function mapLiveRecap(row) {
     url: row.url || '#',
   }
 }
+
+const { items, hasMore, loadingMore, loadMore } = await useMemoriesFeed({
+  key: 'live-recaps',
+  table: 'live_recaps',
+  select: 'id, name, date, tag, url, cover_img',
+  mapItem: mapLiveRecap,
+})
+
+async function onLoadMore({ offset } = {}) {
+  await loadMore(offset)
+}
 </script>
 
 <template>
   <CommonMemoriesSection
-    table="live_recaps"
-    select="id, name, date, tag, url, cover_img"
-    :map-item="mapLiveRecap"
+    :items="items"
     :title-words="['Live', 'Recap']"
+    :has-more="hasMore"
+    :loading-more="loadingMore"
+    next-to="/covers"
+    next-label="Covers"
     section-id="live-recap"
+    @load-more="onLoadMore"
   />
 </template>

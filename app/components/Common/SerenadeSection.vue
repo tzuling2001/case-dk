@@ -1,6 +1,8 @@
 <script setup>
 import SerenadeAccordion from './SerenadeAccordion.vue'
 import homeData from '../../assets/data/home.json'
+import chevronSrc from '../../assets/image/memories/scroll-chevron.svg'
+
 
 const { hero } = homeData
 </script>
@@ -17,6 +19,12 @@ const { hero } = homeData
     </div>
     <div class="w-full flex items-center justify-between text-xs md:text-sm">
       <p>{{ hero.archive }}</p>
+      <NuxtLink
+        to="/live-recap"
+        class="pointer-events-auto relative flex h-8 w-[104px] items-center justify-center rounded-full border border-white text-xl leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:h-[37px] md:w-[123px] md:text-2xl"
+      >
+        Live Recap
+      </NuxtLink>
       <p>{{ hero.birthday }}</p>
     </div>
   </div>
