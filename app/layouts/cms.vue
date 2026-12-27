@@ -1,11 +1,12 @@
 <script setup>
 const NAV = [
+  { to: '/cms/shared', label: '共用設定' },
+  { to: '/cms/videos', label: '首頁影片' },
   { to: '/cms/milestones', label: '里程碑' },
   { to: '/cms/serenade', label: '小夜曲' },
   { to: '/cms/covers', label: '翻唱' },
   { to: '/cms/live-recaps', label: '直播回顧' },
-  { to: '/cms/videos', label: '首頁影片' },
-  { to: '/cms/shared', label: '共用設定' },
+  { to: '/cms/audit-log', label: '操作紀錄' },
 ]
 
 const route = useRoute()
@@ -46,12 +47,9 @@ async function logout() {
 
           <div class="flex flex-col gap-2 text-sm">
             <NuxtLink
-              to="/cms/milestones/list"
+              to="/"
               class="border border-[#171717] px-3 py-2 text-center transition-colors hover:bg-[#171717] hover:text-white"
             >
-              新增里程碑
-            </NuxtLink>
-            <NuxtLink to="/" class="px-3 py-2 text-center text-[#525252] transition-opacity hover:opacity-70">
               回前台
             </NuxtLink>
             <button

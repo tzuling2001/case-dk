@@ -27,7 +27,6 @@ export const cmsBatchSchemas = {
       { key: 'name', label: '名稱', type: 'string', required: true, note: '直播標題', example: '건강히 잘 다녀오겠습니다🫡' },
       { key: 'tag', label: 'Tag', type: 'string', required: false, note: '直播分類／類型，純文字備註欄', example: '個人直播' },
       { key: 'url', label: '影片連結', type: 'string', required: false, note: 'Weverse／V LIVE 直播連結', example: 'https://weverse.io/seventeen/live/0-180110161' },
-      { key: 'description', label: '摘要', type: 'string', required: false, note: '內容摘要或備註', example: 'DK 個人直播，官方頁面附文為粉紅與藍色愛心。' },
       { key: 'cover_img', label: '封面圖', type: 'string', required: false, note: '圖片網址；沒有圖檔就留空字串', example: '' },
     ],
   },

@@ -23,36 +23,15 @@ function emptyForm() {
 }
 
 const supabase = useSupabase()
-const q = ref('')
-const pending = ref(false)
-const message = ref('')
-const rows = ref([])
 
-async function load() {
-  pending.value = true
-  message.value = ''
-  const { data, error } = await supabase
-    .from('covers')
-    .select('id, date, title, original, url, thumb, updated_at')
-    .order('date', { ascending: false })
-
-  pending.value = false
-  if (error) {
-    message.value = error.message
-    rows.value = []
-    return
-  }
-  rows.value = data || []
-}
-
-const filtered = computed(() => {
-  const needle = q.value.trim().toLowerCase()
-  if (!needle) return rows.value
-  return rows.value.filter((row) => {
-    return [row.date, row.title, row.original]
-      .filter(Boolean)
-      .some(value => String(value).toLowerCase().includes(needle))
-  })
+const {
+  rows, page, totalCount, totalPages, pending, message, search: q, pageSize, load, goToPage, reload,
+} = useCmsPage({
+  table: 'covers',
+  select: 'id, date, title, original, url, thumb, updated_at',
+  order: [{ column: 'date', ascending: false }],
+  pageSize: 20,
+  searchColumns: ['date', 'title', 'original'],
 })
 
 // 新增（頁面最上方，預設收合）
@@ -86,7 +65,7 @@ async function createRow() {
   addPending.value = false
 
   if (error) {
-    addMessage.value = error.message
+    addMessage.value = toCmsErrorMessage(error)
     return
   }
   addForm.value = emptyForm()
@@ -138,10 +117,10 @@ async function saveEdit() {
   editPending.value = false
 
   if (error) {
-    editMessage.value = error.message
+    editMessage.value = toCmsErrorMessage(error)
     return
   }
-  await load()
+  await reload()
   closeEdit()
 }
 
@@ -149,10 +128,10 @@ async function remove(row) {
   if (!confirm(`確定刪除「${row.title}」？`)) return
   const { error } = await supabase.from('covers').delete().eq('id', row.id)
   if (error) {
-    message.value = error.message
+    message.value = toCmsErrorMessage(error)
     return
   }
-  rows.value = rows.value.filter(item => item.id !== row.id)
+  await reload()
   if (editId.value === row.id) closeEdit()
 }
 
@@ -216,7 +195,7 @@ onMounted(load)
 
     <div class="flex flex-wrap items-end justify-between gap-4">
       <p class="text-sm text-[#525252]">
-        共 {{ rows.length }} 筆 · 顯示 {{ filtered.length }} 筆
+        共 {{ totalCount }} 筆 · 本頁顯示 {{ rows.length }} 筆
       </p>
     </div>
 
@@ -253,7 +232,7 @@ onMounted(load)
         </thead>
         <tbody>
           <tr
-            v-for="row in filtered"
+            v-for="row in rows"
             :key="row.id"
             class="cursor-pointer border-b border-[#e5e5e5] last:border-0 hover:bg-[#f5f5f5]"
             @click="openEdit(row)"
@@ -267,7 +246,7 @@ onMounted(load)
                 loading="lazy"
                 referrerpolicy="no-referrer"
               >
-              <span v-else class="text-xs text-[#a3a3a3]">無圖</span>
+              <span v-else class="flex h-12 w-20 items-center justify-center bg-neutral-100 text-xs text-[#a3a3a3]">無圖</span>
             </td>
             <td class="whitespace-nowrap px-3 py-2 tabular-nums">{{ row.date }}</td>
             <td class="max-w-md px-3 py-2">
@@ -294,13 +273,33 @@ onMounted(load)
               </div>
             </td>
           </tr>
-          <tr v-if="!pending && !filtered.length">
+          <tr v-if="!pending && !rows.length">
             <td colspan="5" class="px-3 py-10 text-center text-[#a3a3a3]">
               沒有符合的資料
             </td>
           </tr>
         </tbody>
       </table>
+    </div>
+
+    <div v-if="totalPages > 1" class="flex items-center justify-center gap-3 text-sm">
+      <button
+        type="button"
+        class="border border-[#d4d4d4] bg-white px-3 py-1.5 disabled:opacity-40"
+        :disabled="page <= 1 || pending"
+        @click="goToPage(page - 1)"
+      >
+        上一頁
+      </button>
+      <span class="text-[#525252]">第 {{ page }} / {{ totalPages }} 頁</span>
+      <button
+        type="button"
+        class="border border-[#d4d4d4] bg-white px-3 py-1.5 disabled:opacity-40"
+        :disabled="page >= totalPages || pending"
+        @click="goToPage(page + 1)"
+      >
+        下一頁
+      </button>
     </div>
 
     <Teleport to="body">
