@@ -206,7 +206,7 @@ onBeforeUnmount(() => {
                 alt=""
                 width="98"
                 height="157"
-                class="pointer-events-none absolute right-0 top-[3px] -z-10 h-[157px] w-[98px] max-w-none opacity-[.07]"
+                class="pointer-events-none absolute right-0 top-[3px] -z-10 h-[157px] w-[98px] max-w-none opacity-[.16]"
             >
             <!-- marks of years -->
             <div class="flex flex-col gap-5">

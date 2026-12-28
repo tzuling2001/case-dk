@@ -59,7 +59,7 @@ defineExpose({ scrollToYear, scrollToId })
         width="304"
         height="496"
         loading="lazy"
-        class="pointer-events-none absolute left-0 top-[3px] aspect-[304/496] h-[calc(100%-3px)] w-auto max-w-none -translate-x-1/4 opacity-[.07]"
+        class="pointer-events-none absolute left-0 top-[3px] aspect-[304/496] h-[calc(100%-3px)] w-auto max-w-none -translate-x-1/4 opacity-[.16]"
       >
 
       <!-- 直線從 chrome 下緣延伸到螢幕底 40px；用 dvh，手機網址列收合時也會跟著撐滿 -->
