@@ -19,7 +19,7 @@ const route = useRoute()
 const dialogRef = ref(null)
 const isWide = useMediaQuery('(min-width: 1024px)')
 
-const isActive = (item) => route.path.replace(/\/$/, '') === item.value
+const isActive = (item) => isPathWithin(route.path, item.value)
 
 const lockScroll = (locked) => {
   document.documentElement.style.overflow = locked ? 'hidden' : ''

@@ -21,7 +21,7 @@ function hrefOf(item) {
 
 function isActive(item) {
   if (item.type === 'link') {
-    return route.path === item.value || route.path === `${item.value}/`
+    return isPathWithin(route.path, item.value)
   }
   return route.path === '/' && route.hash === `#${item.value}`
 }
