@@ -14,6 +14,9 @@ const TABLE_LABELS = {
   serenade_episodes: '小夜曲集數',
   serenade_categories: '小夜曲分類',
   live_recaps: '直播回顧',
+  dk_time: 'DK TIME',
+  photos: '照片牆',
+  slogans: '手幅',
 }
 
 const ACTION_LABELS = {

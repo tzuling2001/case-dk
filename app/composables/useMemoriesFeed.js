@@ -1,22 +1,23 @@
 /** 第一批與每次續載的筆數；12 可被 2／3／4 欄整除，格子不會缺一角 */
 export const MEMORIES_PAGE_SIZE = 12
 
+/** 預設排序：新到舊 */
+const BY_DATE_DESC = [{ column: 'date', ascending: false }, { column: 'id', ascending: false }]
+
 /**
- * 前台 Memories 列表：SSR／generate 只抓第一批。
+ * 前台分批載入的列表（Covers、Live Recap、DK TIME、Photo Archive）：SSR／generate 只抓第一批。
  * 元件在觸發位置 emit loadMore 後，由父層呼叫 loadMore，再把新的 items 傳回去。
  * useSupabase() 必須在任何 await 之前呼叫。
  */
-export async function useMemoriesFeed({ key, table, select, mapItem, pageSize = MEMORIES_PAGE_SIZE }) {
+export async function useMemoriesFeed({ key, table, select, mapItem, pageSize = MEMORIES_PAGE_SIZE, order = BY_DATE_DESC }) {
   const supabase = useSupabase()
+  const withOrder = (query) =>
+    order.reduce((sorted, { column, ascending = true }) => sorted.order(column, { ascending }), query)
 
   const { data } = await useAsyncData(
     key,
     async () => {
-      const { data, error, count } = await supabase
-        .from(table)
-        .select(select, { count: 'exact' })
-        .order('date', { ascending: false })
-        .order('id', { ascending: false })
+      const { data, error, count } = await withOrder(supabase.from(table).select(select, { count: 'exact' }))
         .range(0, pageSize - 1)
       if (error) throw error
       return { rows: data || [], count: count ?? (data || []).length }
@@ -40,18 +41,16 @@ export async function useMemoriesFeed({ key, table, select, mapItem, pageSize = 
 
     loadingMore.value = true
     const from = offset
-    const { data: nextRows, error } = await supabase
-      .from(table)
-      .select(select)
-      .order('date', { ascending: false })
-      .order('id', { ascending: false })
+    const { data: nextRows, error } = await withOrder(supabase.from(table).select(select))
       .range(from, from + pageSize - 1)
     loadingMore.value = false
 
     if (error) return
 
     const batch = nextRows || []
-    extraRows.value = [...extraRows.value, ...batch]
+    // 第一批是建置當下的快照，之後後台若有增刪，後面幾批可能重複，用 id 去掉
+    const known = new Set(rows.value.map((row) => row.id))
+    extraRows.value = [...extraRows.value, ...batch.filter((row) => !known.has(row.id))]
     if (batch.length < pageSize) exhausted.value = true
   }
 
