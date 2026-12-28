@@ -18,7 +18,7 @@ const dayOfMonthTime = (date) => date.getUTCDate() * DAY + (date.getTime() % DAY
  * - days：總天數
  * - hours：扣掉天數後的小時 0～23
  * - minutes：扣掉小時後的分鐘 0～59
- * - seconds：扣掉分鐘後的秒數 0～59
+ * - seconds：扣掉分鐘後的秒數 0～59（不足一秒捨去）
  *
  * @param {number} from 毫秒 timestamp
  * @param {number} to 毫秒 timestamp

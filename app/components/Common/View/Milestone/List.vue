@@ -307,6 +307,17 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
+    <!--
+      右側鈴蘭（Figma 25:964）：從第一條線開始往下重複，右緣對齊橫線末端
+      要放在列表外層：列表每一列是 difference 混色，同一層有底圖時黑字會消失
+      top 192px＝上方留白 72＋40、年份 56、間距 24
+    -->
+    <div
+      class="lily pointer-events-none absolute bottom-10 right-16 top-[192px] w-[20.2vw] opacity-[.16]"
+      :style="{ backgroundImage: `url(${asset('/assets/milestone/lily-stem.webp')})` }"
+      aria-hidden="true"
+    />
+
     <!-- timeline -->
     <div
       class="relative z-10 mt-[-100vh] mx-auto px-10 py-10 md:px-16"
@@ -385,3 +396,11 @@ onBeforeUnmount(() => {
     </div>
   </div>
 </template>
+
+<style scoped>
+/* 每張維持設計稿比例 235×384（寬 20.2vw） */
+.lily {
+  background-repeat: repeat-y;
+  background-size: 100% 33vw;
+}
+</style>

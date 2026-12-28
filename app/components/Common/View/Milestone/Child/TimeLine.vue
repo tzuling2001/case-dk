@@ -196,7 +196,7 @@ function styleOf(index) {
 // ===============================
 // fn（items 更新時的初始化）
 // ===============================
-function syncItems(list) {
+async function syncItems(list) {
   if (!list.length) {
     target.value = 0
     current.value = 0
@@ -205,6 +205,8 @@ function syncItems(list) {
   }
 
   // 里程碑由 ScrollTrigger progress 驅動，不在資料進來時改寫焦點（先前 nearestIndex 會跳到最末筆）
+  // 等畫面渲染後才通知父層：若在 setup 當下就送出，伺服器的 HTML 會有日期、瀏覽器初次渲染卻沒有，造成 hydration 不一致
+  await nextTick()
   publishFocus()
   emit('ready', list.length)
 }

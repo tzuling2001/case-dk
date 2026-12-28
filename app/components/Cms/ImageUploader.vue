@@ -8,37 +8,28 @@ const props = defineProps({
     type: String,
     default: 'milestones',
   },
+  /** 長邊上限（px）；有值時上傳前先縮圖並轉 WebP，0 為原檔上傳 */
+  maxSize: {
+    type: Number,
+    default: 0,
+  },
 })
 
 const emit = defineEmits(['update:modelValue'])
 
-const supabase = useSupabase()
+const upload = useImageUpload(() => ({ bucket: props.bucket, maxSize: props.maxSize }))
 const uploading = ref(false)
 const uploadError = ref('')
 const dragOver = ref(false)
 const fileInput = ref(null)
 
 async function uploadFile(file) {
-  if (!file || !file.type.startsWith('image/')) {
-    uploadError.value = '請選擇圖片檔案'
-    return
-  }
-
   uploading.value = true
   uploadError.value = ''
-  const ext = file.name.split('.').pop()
-  const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
-
-  const { error } = await supabase.storage.from(props.bucket).upload(path, file)
-  if (error) {
-    uploading.value = false
-    uploadError.value = toCmsErrorMessage(error)
-    return
-  }
-
-  const { data } = supabase.storage.from(props.bucket).getPublicUrl(path)
-  emit('update:modelValue', data.publicUrl)
+  const { url, error } = await upload(file)
   uploading.value = false
+  uploadError.value = error
+  if (url) emit('update:modelValue', url)
 }
 
 function onFileChange(event) {

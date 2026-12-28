@@ -9,8 +9,9 @@ export const episodeNumber = (title) => title.match(/#\s*([^|]+?)\s*(?:\||$)/)?.
 /** YouTube 的 hqdefault（4:3 有黑邊）換成 16:9 的 hq720 */
 export const wideThumb = (url) => (url ? url.replace(/\/hqdefault\.jpg$/, '/hq720.jpg') : '')
 
-/** 從 YouTube 網址取出 `v=` 後面的影片 id */
-const youtubeId = (url) => url.match(/[?&]v=([^&]+)/)?.[1] ?? ''
+/** 從 YouTube 網址取出影片 id：watch?v=、youtu.be/、/shorts/、/live/、/embed/；不是 YouTube 網址回傳空字串 */
+export const youtubeId = (url) =>
+  url?.match(/^https?:\/\/(?:(?:www\.|m\.|music\.)?youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})(?![\w-])/)?.[1] ?? ''
 
 /**
  * 依 episode.platform（後台選定，不是猜網址）組出內嵌播放網址；
@@ -37,6 +38,13 @@ export const spotifyUri = (url) => {
   const match = url?.match(/open\.spotify\.com\/(track|album|playlist|episode|show)\/([A-Za-z0-9]+)/)
   return match ? `spotify:${match[1]}:${match[2]}` : ''
 }
+
+/** 連結能不能在頁面內播放；不行的話前台改成開新分頁到原連結 */
+export const isPlayable = ({ platform, url }) =>
+  Boolean(platform === 'spotify' ? spotifyUri(url) : youtubeId(url))
+
+/** 只允許 http(s) 的外部連結，避免 javascript: 之類的網址被放進 href */
+export const externalUrl = (url) => (/^https?:\/\//i.test(url ?? '') ? url : '')
 
 const toEpisode = (row) => ({
   date: row.date,

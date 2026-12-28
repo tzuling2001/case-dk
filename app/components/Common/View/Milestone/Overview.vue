@@ -17,15 +17,11 @@ const props = defineProps({
 
 const emit = defineEmits(['focus'])
 
-const { $ScrollTrigger: ScrollTrigger } = useNuxtApp()
-
 // ===============================
 // Refs
 // ===============================
-let scrollTrigger = null
 const rail = ref(null)
 const timelineMain = ref(null)
-const timelineMainHeight = ref('100vh')
 const active = ref(null)
 
 // ===============================
@@ -53,13 +49,13 @@ function onFocus(payload) {
   emit('focus', payload)
 }
 
-function scrollToIndex(index) {
-  if (index < 0 || !scrollTrigger) return
-
-  const max = Math.max((rail.value?.itemCount || 1) - 1, 1)
-  const top = scrollTrigger.start + (index / max) * (scrollTrigger.end - scrollTrigger.start)
-  window.scrollTo({ top, behavior: 'smooth' })
-}
+const { trackHeight, scrollToIndex } = useMilestoneScrub({
+  track: timelineMain,
+  count: () => props.items.length,
+  distance: () => window.innerHeight * TIMELINE_SCROLL,
+  start: 'top 10%',
+  onProgress: (progress) => rail.value?.setProgress(progress),
+})
 
 function scrollToYear(year) {
   scrollToIndex(rail.value?.indexOfYear(year) ?? -1)
@@ -74,52 +70,7 @@ function selectSkipTo() {
   scrollToId(props.skipTo)
 }
 
-function killScrollTrigger() {
-  scrollTrigger?.kill()
-  scrollTrigger = null
-}
-
-async function setupOverviewScroll() {
-  killScrollTrigger()
-  timelineMainHeight.value = `${window.innerHeight * (1 + TIMELINE_SCROLL)}px`
-  await nextTick()
-
-  if (!timelineMain.value) return
-
-  scrollTrigger = ScrollTrigger.create({
-    trigger: timelineMain.value,
-    start: 'top 10%',
-    end: 'bottom bottom',
-    scrub: true,
-    invalidateOnRefresh: true,
-    onUpdate: self => rail.value?.setProgress(self.progress),
-  })
-
-  ScrollTrigger.refresh()
-  rail.value?.setProgress(scrollTrigger.progress)
-}
-
-// items 非同步載入時 onUpdate 不會重跑，依目前捲動位置對齊軌道即可
-watch(
-  () => props.items.length,
-  async (len) => {
-    if (!len || !scrollTrigger) return
-    await nextTick()
-    ScrollTrigger.refresh()
-    rail.value?.setProgress(scrollTrigger.progress)
-  },
-)
-
 defineExpose({ scrollToYear, scrollToId })
-
-// ===============================
-// Lifecycle
-// ===============================
-onMounted(() => setupOverviewScroll())
-
-onBeforeUnmount(() => {
-  killScrollTrigger()
-})
 </script>
 
 <template>
@@ -147,20 +98,21 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- Overview 專用：焦點日期 / 說明 / 快速跳轉 -->
-      <div class="absolute inset-x-0 bottom-0 z-25 px-10 md:px-16 py-4 gap-10">
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 z-25 px-10 md:px-16 py-4">
         <div class="relative w-full flex justify-between items-end pointer-events-none">
-          <h5 class="flex items-center gap-1 h-20 text-[72px] xl:text-[96px]">
+          <h5 class="flex items-center gap-1 h-20 text-[48px] lg:text-[72px] xl:text-[96px]">
             <AtomDecoRollingCount placeholder="0000" :value="copy.year" :duration="0.6" />
             <p>.</p>
             <AtomDecoRollingCount placeholder="00.00" :value="copy.day" :duration="0.6" />
           </h5>
-          <div v-if="copy.description" class="max-w-[560px] flex flex-1 items-center justify-end">
+          <!-- Skip 固定在正中央、不佔空間；說明最寬只到按鈕右側（按鈕半寬 62＋間距 24） -->
+          <div v-if="copy.description" class="max-w-[min(560px,calc(50%-86px))] flex flex-1 items-center justify-end">
             <AtomDecoHoverMarqueeText
               :text="copy.description"
               :lines="2"
               :speed="48"
               :return-duration="1.1"
-              class="w-full whitespace-pre-line font-medium md:text-4xl"
+              class="w-full whitespace-pre-line font-medium text-xl lg:text-2xl xl:text-4xl"
             />
           </div>
 
@@ -182,7 +134,7 @@ onBeforeUnmount(() => {
       id="timeline-main"
       ref="timelineMain"
       class="-mt-[100vh] w-full"
-      :style="{ height: timelineMainHeight }"
+      :style="{ height: trackHeight }"
     />
   </div>
 </template>

@@ -30,7 +30,9 @@ module.exports = {
       Noto: ['"Noto Sans TC"', 'sans-serif'],
       serif: ['"Bodoni Moda"', 'Georgia', 'serif'],
       display: ['"Cinzel Decorative"', 'Georgia', 'serif'],
-      helvetica: ['"Roboto Condensed"', '"Noto Sans TC"', 'sans-serif']
+      // Helvetica Neue 是付費字型，不放檔案：Apple 裝置用系統內建的，其他裝置改用 Inter（Google Fonts）
+      // 韓文要排在 Noto Sans TC 前面：TC 也含部分韓文字，順序反了同一句會混用兩種字型
+      helvetica: ['"Helvetica Neue"', 'Inter', '"Noto Sans KR Hangul"', '"Noto Sans TC"', 'sans-serif']
     },
     fontSize: {
       xs: '.75rem',
@@ -121,6 +123,7 @@ module.exports = {
         },
         bgc: {
           paper: '#FCFCFC',
+          mist: '#F0F0F0',
           DEFAULT: '#D9D9D9'
         },
         ad: {
@@ -144,6 +147,7 @@ module.exports = {
       },
       spacing: {
         px: '1px',
+        header: '72px', // 固定在頂端的 CommonHeader 高度；內容要避開它時用 h-header／pt-header
         0: '0',
         0.5: '0.125rem',
         1: '0.25rem',
@@ -164,6 +168,7 @@ module.exports = {
         14: '3.5rem',
         15: '3.75rem',
         16: '4rem',
+        18: '4.5rem',
         20: '5rem',
         24: '6rem',
         28: '7rem',

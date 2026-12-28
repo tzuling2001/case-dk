@@ -8,16 +8,20 @@ const { hero } = homeData
 </script>
 
 <template>
-  <div class="relative flex flex-col z-10 w-full px-10 md:px-16 text-white min-h-screen pb-10 pt-[120px]">
+  <div class="relative flex flex-col z-10 w-full px-8 md:px-16 font-helvetica font-light text-white min-h-screen pb-10 pt-4 md:pt-[73px]">
+    <!-- 撐出固定 Header 的高度；padding-top 只對應設計稿間距（桌面標題 top 145 − 72＝73，手機 16） -->
+    <div class="h-header shrink-0" aria-hidden="true" />
     <h2
-      class="z-20 flex items-center text-[72px]"
+      id="serenade-title"
+      class="z-20 mb-10 break-keep text-[24px] leading-[1.2] md:mb-0 md:text-[48px] lg:text-[72px]"
     >
-      도겸X승관 1st Mini Album '소야곡'
+      도겸X승관 <br class="md:hidden">1st Mini Album <br class="md:hidden">'소야곡'
     </h2>
     <div class="flex-1 min-h-0">
       <SerenadeAccordion />
     </div>
-    <div class="w-full flex items-center justify-between text-xs md:text-sm pt-10">
+    <!-- 手機改由下方的 CommonSiteCredits 顯示 -->
+    <div class="hidden w-full items-center justify-between pt-10 text-sm md:flex">
       <p>{{ hero.archive }}</p>
       <NuxtLink
         to="/live-recap"

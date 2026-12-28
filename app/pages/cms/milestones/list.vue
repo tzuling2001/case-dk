@@ -13,6 +13,7 @@ const TABS = [
 ]
 
 const supabase = useSupabase()
+const { app } = useRuntimeConfig()
 
 const {
   rows, page, totalCount, totalPages, pending, message, search: q, pageSize, load, goToPage, reload,
@@ -246,7 +247,7 @@ onMounted(load)
             <td class="px-3 py-2">
               <img
                 v-if="row.cover_img"
-                :src="row.cover_img"
+                :src="withBase(app.baseURL, milestoneCover(row.cover_img))"
                 alt=""
                 class="h-12 w-20 object-cover bg-neutral-200"
                 loading="lazy"

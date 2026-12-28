@@ -29,15 +29,20 @@ const serenadePreload = computed(() => (mounted.value && serenadeInView.value ? 
 
 <template>
   <div>
-    <CommonHeroSection />
+    <!-- 兩種版型都輸出、用 CSS 切換：靜態 HTML 不知道裝置寬度，用 JS 切換會先閃過另一版 -->
+    <div id="home">
+      <CommonHeroMobile class="md:hidden" />
+      <CommonHeroSection class="hidden md:block" />
+    </div>
 
     <div class="relative w-full">
       <!-- 與 Hero 尾端重疊：sticky 錨在視窗中線，高度 50vh 讓底邊一路貼齊視窗底 -->
-      <div id="milestone" class="relative z-0 w-full">
+      <!-- 百葉窗關滿後就是里程碑的底色：手機淺灰、桌面白 -->
+      <div id="milestone" class="relative z-0 w-full [--milestone-bg:theme(colors.bgc.mist)] md:[--milestone-bg:#fff]">
         <div class="pointer-events-none sticky top-1/2 -translate-y-1/2 z-[1] h-[50vh] w-full">
           <div class="absolute bottom-0 left-0 h-screen w-full">
             <CommonSectionBlind
-              color="#ffffff"
+              color="var(--milestone-bg)"
               startTrigger="#home"
               startPosition="bottom bottom"
               endTrigger="#milestone"
@@ -75,6 +80,12 @@ const serenadePreload = computed(() => (mounted.value && serenadeInView.value ? 
                 :preload="serenadePreload"
               />
             </div>
+            <!-- 手機文字疊在影片上，壓暗 36%（設計稿 206:23）；關滿後才淡入，百葉窗與影片的銜接不受影響 -->
+            <div
+              class="absolute inset-0 z-30 bg-black/[.36] transition-opacity duration-500 md:hidden"
+              :class="blindClosed ? 'opacity-100' : 'opacity-0'"
+              aria-hidden="true"
+            />
           </div>
         </div>
         <div class="relative z-10">
@@ -82,5 +93,7 @@ const serenadePreload = computed(() => (mounted.value && serenadeInView.value ? 
         </div>
       </div>
     </div>
+
+    <CommonSiteCredits class="md:hidden" />
   </div>
 </template>

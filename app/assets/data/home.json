@@ -44,5 +44,24 @@
         "title": "Villains BBOODO"
       }
     ]
+  },
+  "credits": {
+    "roles": [
+      {
+        "title": "Designer",
+        "names": [
+          "Jennie Chiang"
+        ]
+      },
+      {
+        "title": "Full-Stack Engineer",
+        "names": [
+          "DYY",
+          "Technology zebra ( tz )"
+        ]
+      }
+    ],
+    "site": "Dokyeom Archive",
+    "note": "Fan made website"
   }
 }
