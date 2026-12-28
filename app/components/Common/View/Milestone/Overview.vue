@@ -97,8 +97,8 @@ defineExpose({ scrollToYear, scrollToId })
       </div>
 
       <!-- Overview 專用：焦點日期 / 說明 / 快速跳轉 -->
-      <div class="pointer-events-none absolute flex justify-between items-end inset-x-0 bottom-0 z-25 px-10 md:px-16 py-4 gap-10">
-        <h5 class="flex shrink-0 items-center gap-1 h-20 text-[72px] xl:text-[96px] pointer-events-none">
+      <div class="pointer-events-none absolute flex justify-between items-end inset-x-0 bottom-0 z-25 px-10 md:px-16 py-4 gap-6 xl:gap-10">
+        <h5 class="flex shrink-0 items-center gap-1 h-20 text-[56px] lg:text-[72px] xl:text-[96px] pointer-events-none">
           <AtomDecoRollingCount placeholder="0000" :value="copy.year" :duration="0.6" />
           <p>.</p>
           <AtomDecoRollingCount placeholder="00.00" :value="copy.day" :duration="0.6" />
@@ -119,7 +119,7 @@ defineExpose({ scrollToYear, scrollToId })
             :lines="2"
             :speed="48"
             :return-duration="1.1"
-            class="w-full whitespace-pre-line font-medium md:text-4xl"
+            class="w-full whitespace-pre-line font-medium text-xl lg:text-2xl xl:text-4xl"
           />
         </div>
       </div>

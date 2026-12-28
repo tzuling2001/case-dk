@@ -199,8 +199,12 @@ onBeforeUnmount(() => {
         -->
         <div
             ref="chrome"
-            class="sticky top-header z-50 w-full h-fit md:top-0 flex flex-col items-stretch justify-between gap-2.5 px-8 pt-[23px] pb-5 md:flex-row md:items-start md:gap-8 md:px-16 md:pb-6 md:pt-[96px] md:bg-gradient-to-b md:from-white md:from-[50%] md:to-transparent"
-            :class="isMobileList ? 'bg-gradient-to-b from-bgc-mist from-[88%] to-transparent' : ''"
+            class="sticky top-header z-50 w-full h-fit md:top-0 flex flex-col items-stretch justify-between gap-2.5 px-8 pt-[23px] pb-5 md:flex-row md:items-start md:gap-8 md:px-16 md:pb-6 md:pt-[96px] md:bg-gradient-to-b md:from-white md:to-transparent"
+            :class="[
+              isMobileList ? 'bg-gradient-to-b from-bgc-mist from-[88%] to-transparent' : '',
+              // List 會從底下捲過，白底要蓋到「List／Overview」那一行以下，年份大字才不會透出來
+              activeView === 'overview' ? 'md:from-[50%]' : 'md:from-[90%]',
+            ]"
         >
             <!-- 手機版 List 右上角的鈴蘭；Overview 的在 OverviewMobile 裡 -->
             <img
@@ -210,6 +214,15 @@ onBeforeUnmount(() => {
                 width="98"
                 height="157"
                 class="pointer-events-none absolute right-0 top-[3px] -z-10 h-[157px] w-[98px] max-w-none opacity-[.16]"
+            >
+            <!-- 桌機版 Overview 左上角的鈴蘭（Figma 25:1127，寬 1163 時 235×384）；放在 chrome 裡才不會被它的白色漸層蓋住 -->
+            <img
+                v-if="activeView === 'overview'"
+                :src="withBase(app.baseURL, '/assets/milestone/lily-stem.webp')"
+                alt=""
+                width="235"
+                height="384"
+                class="pointer-events-none absolute left-0 top-[-.5vw] -z-10 hidden aspect-[235/384] h-auto w-[20.2vw] max-w-none opacity-[.16] md:block"
             >
             <!-- marks of years -->
             <div class="flex flex-col gap-5">
