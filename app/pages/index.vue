@@ -1,7 +1,8 @@
 <script setup>
 /**
- * 首頁：Hero（含退伍倒數）→ 里程碑時間軸 → 百葉窗 → serenade。
- * Hero 自帶捲動區間；百葉窗嵌在 serenade 裡，從時間軸底端到 serenade 頂端之間關上，關滿後就是 serenade 的背景。
+ * 首頁：Hero（含退伍倒數）→ 百葉窗 → 里程碑時間軸 → 百葉窗 → serenade。
+ * Hero 自帶捲動區間；第一段百葉窗嵌在 milestone 裡，從 Hero 底端到時間軸頂端之間以白色關上，關滿後就是時間軸的背景。
+ * 第二段百葉窗嵌在 serenade 裡，從時間軸底端到 serenade 頂端之間關上，關滿後就是 serenade 的背景。
  * serenade 背景是影片：百葉窗用影片第一格（封面）關上，關滿的那一刻在同一層換成影片播放。
  */
 usePageSeo()
@@ -35,9 +36,23 @@ const serenadePreload = computed(() => (mounted.value && serenadeInView.value ? 
     </div>
 
     <div class="relative w-full">
-      <!-- 下層：時間軸 sticky 在這裡 -->
-      <div id="milestone" class="relative z-0">
-        <CommonMilestone class="relative z-0" />
+      <!-- 與 Hero 尾端重疊：sticky 錨在視窗中線，高度 50vh 讓底邊一路貼齊視窗底 -->
+      <!-- 百葉窗關滿後就是里程碑的底色：手機淺灰、桌面白 -->
+      <div id="milestone" class="relative z-0 w-full [--milestone-bg:theme(colors.bgc.mist)] md:[--milestone-bg:#fff]">
+        <div class="pointer-events-none sticky top-1/2 -translate-y-1/2 z-[1] h-[50vh] w-full">
+          <div class="absolute bottom-0 left-0 h-screen w-full">
+            <CommonSectionBlind
+              color="var(--milestone-bg)"
+              startTrigger="#home"
+              startPosition="bottom bottom"
+              endTrigger="#milestone"
+              endPosition="top top"
+            />
+          </div>
+        </div>
+        <div class="relative mt-[-50vh] z-10">
+          <CommonMilestone class="relative z-0" />
+        </div>
       </div>
 
       <!-- 與 timeline-main 尾端重疊：sticky 錨在視窗中線，高度 50vh 讓底邊一路貼齊視窗底 -->

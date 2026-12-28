@@ -53,6 +53,7 @@ const { trackHeight, scrollToIndex } = useMilestoneScrub({
   track: timelineMain,
   count: () => props.items.length,
   distance: () => window.innerHeight * TIMELINE_SCROLL,
+  start: 'top 10%',
   onProgress: (progress) => rail.value?.setProgress(progress),
 })
 

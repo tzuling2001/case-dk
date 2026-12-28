@@ -24,6 +24,7 @@ const chromeTop = ref(0)
 const listYear = ref(null)
 // 靜態 HTML 一律輸出桌面版型，掛載後才依螢幕寬度切換成手機版
 const isMobile = useMediaQuery('(max-width: 767.98px)')
+const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
 
 let chromeResizeObserver = null
 
@@ -121,23 +122,27 @@ function onFocus(payload) {
   active.value = payload.item
 }
 
-function selectView(label) {
+const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+
+/** 切換檢視並捲回里程碑開頭；兩種檢視高度差很多，不捲回去會停在舊高度的位置 */
+async function selectView(label, behavior = 'smooth') {
   const type = String(label).toLowerCase()
   if (String(route.query.type || '').toLowerCase() === type) return
 
   active.value = null
-  return router.replace({
+  await router.replace({
     query: { ...route.query, type },
     hash: route.hash,
   })
+  // 新檢視掛上後，下方的 watch 與各檢視會重新量測（ScrollTrigger.refresh），平滑捲動若已開始會被中斷，所以等量測完再捲
+  await nextTick()
+  await nextFrame()
+  await nextFrame()
+  root.value?.scrollIntoView({ behavior: reducedMotion.value ? 'auto' : behavior })
 }
 
-// 手機的 List 比 Overview 短很多，切換後要回到里程碑開頭，否則會直接落在小夜曲
-async function selectMobileView(label) {
-  await selectView(label)
-  await nextTick()
-  root.value?.scrollIntoView({ behavior: 'auto' })
-}
+// 手機的 List 比 Overview 短很多，平滑捲動會經過小夜曲，所以直接跳
+const selectMobileView = (label) => selectView(label, 'auto')
 
 // SKIP 的目標不在手機 List 裡：切到 Overview 再跳過去
 async function skipToOverview() {

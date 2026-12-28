@@ -21,7 +21,6 @@ const { progress, inView } = useScrollProgress(sectionRef)
 const stageSize = useElementSize(stageRef)
 const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
 const stacked = useMediaQuery(STACKED_LAYOUT_QUERY)
-const now = useNow()
 
 // 第一張固定是背景影片，其餘為 JSON 設定的卡片：type 為 video 時播影片（網址來自後台，slot 對應位置），否則為圖片
 const imageCards = computed(() =>
@@ -71,15 +70,6 @@ const cardStyle = (index) => {
   return index === 0 ? { inset: 0, zIndex } : { display: 'none' }
 }
 
-const countdownTarget = Date.parse(hero.countdown.target)
-// 只顯示到分鐘：剩餘分鐘數沒變時 countdown 不會重算，避免每秒重繪整個 Hero
-const remainingMinutes = computed(() =>
-  Math.max(0, Math.floor((countdownTarget - now.value) / 60_000)),
-)
-const countdown = computed(() =>
-  diffParts(countdownTarget - remainingMinutes.value * 60_000, countdownTarget),
-)
-
 // 影片只在看得到時播放；被最後一張卡片蓋住或捲離畫面就暫停
 const shouldPlay = computed(
   () => inView.value && !reducedMotion.value && frame.value.videoVisible,
@@ -90,8 +80,9 @@ const shouldPlayCards = computed(() => inView.value && !reducedMotion.value)
 
 const scrollPastHero = () => {
   const { bottom } = sectionRef.value.getBoundingClientRect()
+  // Hero 之後有 50vh 白色百葉窗 spacer，多捲半屏才會落到時間軸本體
   window.scrollTo({
-    top: window.scrollY + bottom,
+    top: window.scrollY + bottom + window.innerHeight / 2,
     behavior: reducedMotion.value ? 'auto' : 'smooth',
   })
 }
@@ -194,7 +185,7 @@ const scrollPastHero = () => {
           :style="fadeStyle(frame.countdown)"
         >
           <CommonHeroCountdown
-            :parts="countdown"
+            :target="hero.countdown.target"
             :label="hero.countdown.label"
             :divider-src="asset('/assets/hero/countdown-divider.svg')"
           />
