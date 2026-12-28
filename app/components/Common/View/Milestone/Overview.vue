@@ -136,8 +136,8 @@ onBeforeUnmount(() => {
 
       <!-- 焦點標記：垂直導線 + 品牌／中文說明 -->
       <div class="pointer-events-none absolute inset-0 z-25">
-        <div class="absolute inset-y-0 left-[31%] w-px bg-black/15" />
-        <div class="absolute left-[30.7%] top-[65%] z-50 flex h-[160px] items-center gap-3">
+        <div class="absolute inset-y-0 left-[31vw] w-px bg-black/15" />
+        <div class="absolute left-[30.8vw] top-[65%] z-50 flex h-[160px] items-center gap-3">
           <span class="block size-2.5 shrink-0 bg-black" aria-hidden="true" />
           <div class="text-xl font-light leading-normal md:text-2xl">
             <p class="font-normal">{{ copy.brand }}</p>
@@ -147,24 +147,23 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- Overview 專用：焦點日期 / 說明 / 快速跳轉 -->
-      <div class="pointer-events-none absolute flex justify-between inset-x-0 bottom-0 z-25 px-10 md:px-16 py-4">
-        <div class="flex items-end gap-2 leading-[1]">
-          <h5 class="flex items-center gap-1 text-[96px]">
-            <AtomDecoRollingCount :value="copy.year" :duration="0.6" />
-            <p>.</p>
-            <AtomDecoRollingCount :value="copy.day" :duration="0.6" />
-          </h5>
-          <button
-            type="button"
-            aria-label="快速跳轉至指定里程碑"
-            class="uppercase border mb-2 bg-black border-black border-transparent text-white rounded-full p-2 text-[16px] font-light transition-all duration-300 hover:bg-white hover:text-black hover:border-black pointer-events-auto cursor-pointer"
-            @click="selectSkipTo"
-          >
-            skip
-          </button>
-        </div>
+      <div class="absolute flex justify-between items-end inset-x-0 bottom-0 z-25 px-10 md:px-16 py-4 gap-10">
+        <h5 class="flex items-center gap-1 h-20 text-[72px] xl:text-[96px] pointer-events-none">
+          <AtomDecoRollingCount placeholder="0000" :value="copy.year" :duration="0.6" />
+          <p>.</p>
+          <AtomDecoRollingCount placeholder="00.00" :value="copy.day" :duration="0.6" />
+        </h5>
 
-        <div v-if="copy.description" class="max-w-[560px]">
+        <button
+          type="button"
+          aria-label="快速跳轉至指定里程碑"
+          @click.stop="selectSkipTo"
+          class="pointer-events-auto relative flex h-8 w-[104px] items-center justify-center rounded-full border border-black text-xl leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-[37px] md:w-[123px] md:text-2xl"
+        >
+          Skip
+        </button>
+
+        <div v-if="copy.description" class="max-w-[560px] flex flex-1 items-center justify-end pointer-events-none">
           <AtomDecoHoverMarqueeText
             :text="copy.description"
             :lines="2"
