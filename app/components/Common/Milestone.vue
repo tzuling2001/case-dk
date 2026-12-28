@@ -105,15 +105,29 @@ function onFocus(payload) {
   active.value = payload.item
 }
 
-function selectView(label) {
+function scrollMilestoneToTop() {
+  const el = document.getElementById('milestone')
+  if (!el) return
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({
+    top: el.getBoundingClientRect().top + window.scrollY,
+    behavior: reduceMotion ? 'auto' : 'smooth',
+  })
+}
+
+async function selectView(label) {
   const type = String(label).toLowerCase()
   if (String(route.query.type || '').toLowerCase() === type) return
 
   active.value = null
-  router.replace({
+  await router.replace({
     query: { ...route.query, type },
     hash: route.hash,
   })
+  // 等新檢視掛上、ScrollTrigger 重量後再捲，否則會停在舊高度的位置
+  await nextTick()
+  ScrollTrigger.refresh()
+  scrollMilestoneToTop()
 }
 
 function selectYear(year) {

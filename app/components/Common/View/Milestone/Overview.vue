@@ -88,7 +88,7 @@ async function setupOverviewScroll() {
 
   scrollTrigger = ScrollTrigger.create({
     trigger: timelineMain.value,
-    start: 'top center',
+    start: 'top 10%',
     end: 'bottom bottom',
     scrub: true,
     invalidateOnRefresh: true,
