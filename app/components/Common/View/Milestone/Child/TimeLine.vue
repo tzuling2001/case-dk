@@ -11,22 +11,22 @@ const emit = defineEmits(['focus', 'ready'])
 // ===============================
 // Constants
 // ===============================
-// 卡片縮放與間距比例，實際像素由焦點寬 focusW 推導
-const FOCUS_W_OF_VIEW = 344 / 1163
-const FOCUS_ASPECT = 170 / 344
+// 單位都是 vw，直接對目前螢幕寬
+const FOCUS_W = 30
+const FOCUS_H = 15
 
-const SIZE_RATIO = {
-  focus: 1,
-  near: 148 / 344,
-  far: 106 / 344,
+const SIZE_W = {
+  focus: FOCUS_W,
+  near: 13,
+  far: 9,
 }
-const STEP_OF_FOCUS = 114 / 344
+const STEP = 10
 
-// 左側水平距離（相對焦點寬）；垂直改為每張卡固定上或下其中一軌
-const LEFT_X_RATIO = [0, -167 / 344, -216 / 344, -323 / 344]
-const LEFT_Y_UP = -76 / 170
-const LEFT_Y_DOWN = 96 / 170
-const RIGHT_FIRST_OF_FOCUS = 172 / 344
+// 左側水平距離；垂直改為每張卡固定上或下其中一軌
+const LEFT_X = [0, -15, -19, -28]
+const LEFT_Y_UP = -7
+const LEFT_Y_DOWN = 8
+const RIGHT_FIRST = 15
 
 // ===============================
 // Helpers（純數學，無狀態）
@@ -40,24 +40,23 @@ function lerp(a, b, t) {
   return a + (b - a) * t
 }
 
+function vw(value) {
+  return `${value}vw`
+}
+
 // ===============================
 // Refs / State
 // ===============================
 const items = computed(() => props.items || [])
-const rail = ref(null)
 const target = ref(0)
 const current = ref(0)
-const focusW = ref(344)
-const focusH = ref(170)
-const stepPx = ref(114)
-const viewW = ref(1163)
 
 let raf = 0
 
 const focusIndex = computed(() => clamp(Math.round(current.value)))
 
 // ===============================
-// fn（量測、焦點移動與對外 API）
+// fn（焦點移動與對外 API）
 // ===============================
 function publishFocus() {
   const index = focusIndex.value
@@ -65,14 +64,6 @@ function publishFocus() {
     index,
     item: items.value[index] || null,
   })
-}
-
-function measure() {
-  viewW.value = rail.value?.clientWidth || 1163
-  focusW.value = viewW.value * FOCUS_W_OF_VIEW
-  focusH.value = focusW.value * FOCUS_ASPECT
-  stepPx.value = focusW.value * STEP_OF_FOCUS
-  publishFocus()
 }
 
 function clamp(value) {
@@ -144,39 +135,35 @@ function setProgress(progress) {
 // fn（卡片位置／大小推算，供 styleOf 組合）
 // ===============================
 function sizeAt(abs) {
-  const fw = focusW.value
-  const fh = focusH.value
   if (abs <= 1) {
     const t = 1 - abs
-    const r = lerp(SIZE_RATIO.near, SIZE_RATIO.focus, t * t)
-    return { width: fw * r, height: fh * r }
+    return lerp(SIZE_W.near, SIZE_W.focus, t * t)
   }
   const t = 1 - smoothstep(1, 2.1, abs)
-  const r = lerp(SIZE_RATIO.far, SIZE_RATIO.near, t)
-  return { width: fw * r, height: fh * r }
+  return lerp(SIZE_W.far, SIZE_W.near, t)
 }
 
 function sampleLeftX(ad) {
-  const last = LEFT_X_RATIO.length - 1
+  const last = LEFT_X.length - 1
   if (ad <= last) {
     const i0 = Math.floor(ad)
     const i1 = Math.min(i0 + 1, last)
-    return lerp(LEFT_X_RATIO[i0], LEFT_X_RATIO[i1], ad - i0)
+    return lerp(LEFT_X[i0], LEFT_X[i1], ad - i0)
   }
-  return LEFT_X_RATIO[last] - (ad - last) * STEP_OF_FOCUS
+  return LEFT_X[last] - (ad - last) * STEP
 }
 
 function offsetAt(d, index) {
-  const fw = focusW.value
-  const fh = focusH.value
   if (Math.abs(d) < 1e-6) return { x: 0, y: 0 }
 
   if (d > 0) {
     const x = d <= 1
-      ? d * RIGHT_FIRST_OF_FOCUS * fw
-      : RIGHT_FIRST_OF_FOCUS * fw + (d - 1) * stepPx.value
-    const y = -0.024 * fh * smoothstep(0.08, 0.9, d)
-    return { x, y }
+      ? d * RIGHT_FIRST
+      : RIGHT_FIRST + (d - 1) * STEP
+    return {
+      x,
+      y: -0.4 * smoothstep(0.08, 0.9, d),
+    }
   }
 
   // 左側近卡：奇偶固定上／下；最左（約第 3 格起）回到中線
@@ -185,23 +172,24 @@ function offsetAt(d, index) {
   const enter = smoothstep(0.05, 1.05, ad)
   const leaveFar = 1 - smoothstep(1.9, 2.85, ad)
   return {
-    x: sampleLeftX(ad) * fw,
-    y: lane * fh * enter * leaveFar,
+    x: sampleLeftX(ad),
+    y: lane * enter * leaveFar,
   }
 }
 
 function styleOf(index) {
   const d = index - current.value
   const abs = Math.abs(d)
-  const { width, height } = sizeAt(abs)
   const { x, y } = offsetAt(d, index)
 
   return {
-    width: `${width}px`,
-    height: `${height}px`,
-    opacity: String(1 - smoothstep(2.8, 5.5, abs)),
+    width: vw(sizeAt(abs)),
+    aspectRatio: `${FOCUS_W} / ${FOCUS_H}`,
+    left: `calc(31vw + ${vw(x)})`,
+    marginTop: vw(y),
+    opacity: String(1 - smoothstep(4, 6, abs)),
     zIndex: String(Math.round(50 - abs * 5)),
-    transform: `translate3d(calc(-50% + ${x}px), calc(-50% + ${y}px), 0)`,
+    transform: 'translate3d(-50%, -50%, 0)',
   }
 }
 
@@ -217,8 +205,9 @@ async function syncItems(list) {
   }
 
   // 里程碑由 ScrollTrigger progress 驅動，不在資料進來時改寫焦點（先前 nearestIndex 會跳到最末筆）
+  // 等畫面渲染後才通知父層：若在 setup 當下就送出，伺服器的 HTML 會有日期、瀏覽器初次渲染卻沒有，造成 hydration 不一致
   await nextTick()
-  measure()
+  publishFocus()
   emit('ready', list.length)
 }
 
@@ -226,29 +215,18 @@ defineExpose({ go, goYear, goId, indexOfYear, indexOfId, itemCount, setProgress 
 
 watch(items, list => syncItems(list), { immediate: true })
 
-// ===============================
-// Lifecycle
-// ===============================
-onMounted(() => {
-  window.addEventListener('resize', measure)
-})
-
 onBeforeUnmount(() => {
   cancelAnimationFrame(raf)
-  window.removeEventListener('resize', measure)
 })
 </script>
 
 <template>
-  <section
-    ref="rail"
-    class="relative h-full w-full overflow-hidden"
-  >
+  <section class="relative h-full w-full overflow-hidden">
     <button
       v-for="(item, index) in items"
       :key="item.id"
       type="button"
-      class="absolute left-[31%] top-1/2 cursor-pointer overflow-hidden border-0 bg-neutral-300 p-0 will-change-transform"
+      class="absolute left-[31vw] top-1/2 cursor-pointer overflow-hidden border-0 bg-neutral-300 p-0 will-change-transform"
       :style="styleOf(index)"
       @click="go(index)"
     >

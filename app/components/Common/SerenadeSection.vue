@@ -21,7 +21,7 @@ const { hero } = homeData
       <SerenadeAccordion />
     </div>
     <!-- 手機改由下方的 CommonSiteCredits 顯示 -->
-    <div class="hidden w-full items-center justify-between text-sm md:flex">
+    <div class="hidden w-full items-center justify-between pt-10 text-sm md:flex">
       <p>{{ hero.archive }}</p>
       <NuxtLink
         to="/live-recap"

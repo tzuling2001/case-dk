@@ -498,7 +498,7 @@ onUnmounted(() => {
       <!-- 播放區：桌面在右欄（hover 換封面、點擊播放）；手機移到選中那一列下方 -->
       <Teleport :to="mobileSlot || 'body'" :disabled="!mobileSlot">
       <div
-        class="relative w-full min-w-0 overflow-hidden bg-black/50 md:sticky md:top-0 md:mt-20 md:col-span-5 md:block"
+        class="relative w-full min-w-0 overflow-hidden bg-black/50 md:sticky md:bg-transparent md:top-0 md:mt-20 md:col-span-5 md:block"
         :class="[
           isSpotify ? 'h-[352px]' : 'aspect-video',
           mobileSlot ? 'mb-1 mt-[15px]' : 'hidden md:block',
