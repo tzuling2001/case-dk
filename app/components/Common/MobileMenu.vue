@@ -1,6 +1,6 @@
 <script setup>
 /**
- * 手機與平板選單（1024px 以下）：右側滑入的面板
+ * 手機與平板選單（1024px 以下）：面板由右往左滑入，內容再淡入、項目依序出現
  * 用原生 <dialog> 的 showModal()：焦點限制、Esc 關閉、背景不可操作都由瀏覽器處理
  * 設計稿：Figma「給TZ」208:385（寬 360）
  */
@@ -54,16 +54,21 @@ onBeforeUnmount(() => {
       <button
         type="button"
         aria-label="關閉選單"
-        class="absolute right-[15px] top-[9px] flex md:right-[calc(4.9vw-11px)] md:top-[10.5px] size-11 items-center justify-center"
+        class="absolute right-4 top-[9px] flex md:right-[calc(4.9vw-11px)] md:top-[10.5px] size-11 items-center justify-center"
         @click="open = false"
       >
-        <span class="absolute h-0.5 w-[22.5px] rotate-45 bg-current" aria-hidden="true" />
-        <span class="absolute h-0.5 w-[22.5px] -rotate-45 bg-current" aria-hidden="true" />
+        <!-- 與 Header 的漢堡鈕疊在同一個位置、同步變形，看起來是同一顆 -->
+        <AtomMenuIcon :open="open" />
       </button>
 
       <nav aria-label="主選單">
         <ul>
-          <li v-for="item in items" :key="item.value" class="border-b border-white/70">
+          <li
+            v-for="(item, index) in items"
+            :key="item.value"
+            class="fade-item border-b border-white/70"
+            :style="{ '--index': index }"
+          >
             <NuxtLink
               :to="item.value"
               class="flex h-12 items-center text-[19px] leading-none"
@@ -82,7 +87,8 @@ onBeforeUnmount(() => {
         width="185"
         height="183"
         loading="lazy"
-        class="mt-8"
+        class="fade-item mt-8"
+        :style="{ '--index': items.length }"
       >
     </div>
   </dialog>
@@ -93,32 +99,59 @@ onBeforeUnmount(() => {
   background: transparent;
 }
 
-/* 進出場；不支援 @starting-style 的瀏覽器會直接出現，不影響使用 */
-.mobile-menu,
-.panel {
+/*
+  進出場；不支援 @starting-style 的瀏覽器會直接出現，不影響使用
+  dialog 的 display／overlay 要撐到面板收完（0.5s）才切換
+*/
+.mobile-menu {
   transition:
-    transform 0.35s ease-out,
-    display 0.35s allow-discrete,
-    overlay 0.35s allow-discrete;
+    display 0.5s allow-discrete,
+    overlay 0.5s allow-discrete;
 }
 
+/* 收合途中不擋住後面的漢堡鈕與頁面 */
+.mobile-menu:not([open]) {
+  pointer-events: none;
+}
+
+/* 用裁切而不是位移：黑底看起來一樣是由右往左滑入，但關閉鈕能留在原位 */
 .panel {
-  transform: translateX(100%);
+  clip-path: inset(0 0 0 100%);
+  transition: clip-path 0.35s ease-in-out 0.15s;
 }
 
 .mobile-menu[open] .panel {
-  transform: none;
+  clip-path: inset(0);
+  transition: clip-path 0.4s ease-out;
+}
+
+/* 關閉時內容一起淡出，面板再收回 */
+.fade-item {
+  opacity: 0;
+  transition: opacity 0.15s ease-out;
+}
+
+.mobile-menu[open] .fade-item {
+  opacity: 1;
+  transition: opacity 0.4s ease-out calc(0.3s + var(--index) * 0.08s);
 }
 
 @starting-style {
   .mobile-menu[open] .panel {
-    transform: translateX(100%);
+    clip-path: inset(0 0 0 100%);
+  }
+
+  .mobile-menu[open] .fade-item {
+    opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .mobile-menu,
-  .panel {
+  .panel,
+  .mobile-menu[open] .panel,
+  .fade-item,
+  .mobile-menu[open] .fade-item {
     transition: none;
   }
 }

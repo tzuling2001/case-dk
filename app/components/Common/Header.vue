@@ -79,10 +79,10 @@ function isActive(item) {
         aria-label="開啟選單"
         aria-haspopup="dialog"
         :aria-expanded="menuOpen"
-        class="-mb-6 -mt-1.5 flex size-11 md:-mr-[11px] md:-mt-[13.5px] shrink-0 flex-col items-center justify-center gap-[4.5px] lg:hidden"
+        class="-mb-6 -mt-1.5 flex size-11 md:-mr-[11px] md:-mt-[13.5px] shrink-0 items-center justify-center lg:hidden"
         @click="menuOpen = true"
       >
-        <span v-for="line in 3" :key="line" class="h-0.5 w-[22.5px] bg-current" aria-hidden="true" />
+        <AtomMenuIcon :open="menuOpen" />
       </button>
     </div>
   </header>
