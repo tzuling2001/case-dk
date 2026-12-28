@@ -301,7 +301,7 @@ onUnmounted(() => {
 
       <!-- 右欄：目前展開分類的播放區，手機不顯示；hover 換封面、點擊播放影片比照 SerenadeEpisodeCard -->
       <div
-        class="relative hidden w-full min-w-0 overflow-hidden rounded-xl bg-black/50 md:sticky md:top-0 md:mt-20 md:col-span-5 md:block"
+        class="relative hidden w-full min-w-0 overflow-hidden rounded-xl md:sticky md:top-0 md:mt-20 md:col-span-5 md:block"
         :class="isSpotify ? 'md:h-[352px]' : 'aspect-[15/8]'"
       >
         <iframe

@@ -17,7 +17,7 @@ const { hero } = homeData
     <div class="flex-1 min-h-0">
       <SerenadeAccordion />
     </div>
-    <div class="w-full flex items-center justify-between text-xs md:text-sm">
+    <div class="w-full flex items-center justify-between text-xs md:text-sm pt-10">
       <p>{{ hero.archive }}</p>
       <NuxtLink
         to="/live-recap"
