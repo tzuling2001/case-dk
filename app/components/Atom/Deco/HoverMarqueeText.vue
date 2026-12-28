@@ -113,7 +113,7 @@ const ellipsisStyle = computed(() => ({
   >
     <p
       ref="contentRef"
-      class="whitespace-pre-line"
+      class="whitespace-pre-line text-right text-balance"
       :style="contentStyle"
     >
       {{ text }}
