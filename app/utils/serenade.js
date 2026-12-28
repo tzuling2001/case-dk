@@ -50,8 +50,8 @@ const toEpisode = (row) => ({
   date: row.date,
   title: row.title,
   number: episodeNumber(row.title),
-  url: row.url || '',
-  thumb: wideThumb(row.thumb),
+  url: isSafeHref(row.url) ? (row.url || '') : '',
+  thumb: isSafeHref(row.thumb) ? wideThumb(row.thumb) : '',
   platform: row.platform || 'youtube',
 })
 

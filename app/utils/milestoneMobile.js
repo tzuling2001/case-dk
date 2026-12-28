@@ -1,5 +1,5 @@
 /**
- * 手機版里程碑 List 的篩選與分組（純函式，前後台共用）
+ * 手機版里程碑 List 的篩選與分組（純函式）
  */
 
 /** 手機 List 最多顯示幾筆 */
@@ -9,14 +9,12 @@ export const MOBILE_LIST_LIMIT = 15
 const byDateDesc = (a, b) => String(b.date).localeCompare(String(a.date))
 
 /**
- * 手機 List 要顯示的項目：後台有勾選就用勾選的，一筆都沒勾則用最新的
+ * 手機 List 要顯示的項目：最新的 MOBILE_LIST_LIMIT 筆
  *
- * @param {{ date: string, showOnMobile?: boolean }[]} items
+ * @param {{ date: string }[]} items
  */
 export function mobileListItems(items) {
-  const sorted = [...items].sort(byDateDesc)
-  const picked = sorted.filter((item) => item.showOnMobile)
-  return (picked.length ? picked : sorted).slice(0, MOBILE_LIST_LIMIT)
+  return [...items].sort(byDateDesc).slice(0, MOBILE_LIST_LIMIT)
 }
 
 /**

@@ -53,7 +53,7 @@ async function uploadFile(file) {
   uploading.value = false
 
   if (error) {
-    uploadError.value = error.message
+    uploadError.value = toCmsErrorMessage(error)
     return
   }
 

@@ -37,7 +37,7 @@ async function load() {
   loading.value = false
 
   if (fetchError) {
-    error.value = fetchError.message
+    error.value = toCmsErrorMessage(fetchError)
     return
   }
 
@@ -61,7 +61,7 @@ async function save() {
   saving.value = false
 
   if (saveError) {
-    error.value = saveError.message
+    error.value = toCmsErrorMessage(saveError)
     return
   }
 

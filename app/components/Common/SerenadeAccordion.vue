@@ -384,6 +384,13 @@ function stopPlayback() {
 }
 
 onMounted(() => {
+  // 預設展開第一個分類，初始就聚焦在第一集，右側圖片才不會空白
+  const firstEpisode = openCategory.value?.episodes[0]
+  if (firstEpisode) {
+    hoveredEpisodeUrl.value = firstEpisode.url
+    baseSrc.value = firstEpisode.thumb
+  }
+
   if (!rootEl.value || typeof IntersectionObserver === 'undefined') return
   visibilityObserver = new IntersectionObserver(
     ([entry]) => {

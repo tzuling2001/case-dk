@@ -12,11 +12,6 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
-  /** 手機顯示已達上限，且這一筆還沒勾選 */
-  mobileFull: {
-    type: Boolean,
-    default: false,
-  },
 })
 
 const emit = defineEmits(['update:modelValue', 'submit'])
@@ -30,7 +25,14 @@ function patch(key, value) {
   form.value = { ...form.value, [key]: value }
 }
 
+const urlError = ref('')
+
 function onSubmit() {
+  if (!isSafeHref(form.value.url)) {
+    urlError.value = '來源連結格式不正確，只允許 http(s) 網址或站內路徑'
+    return
+  }
+  urlError.value = ''
   emit('submit')
 }
 </script>
@@ -50,6 +52,7 @@ function onSubmit() {
         <span class="text-[#525252]">分類</span>
         <input
           :value="form.category"
+          maxlength="50"
           class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
           placeholder="回歸歌曲"
           @input="patch('category', $event.target.value)"
@@ -62,6 +65,7 @@ function onSubmit() {
       <input
         :value="form.title"
         required
+        maxlength="200"
         class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
         placeholder="Adore U · 17 CARAT"
         @input="patch('title', $event.target.value)"
@@ -73,6 +77,7 @@ function onSubmit() {
       <textarea
         :value="form.description"
         rows="4"
+        maxlength="1000"
         class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
         placeholder="短述內容"
         @input="patch('description', $event.target.value)"
@@ -88,6 +93,7 @@ function onSubmit() {
         placeholder="https://"
         @input="patch('url', $event.target.value)"
       >
+      <p v-if="urlError" class="text-red-600">{{ urlError }}</p>
     </label>
 
     <div class="block space-y-1.5 text-sm">
@@ -106,18 +112,6 @@ function onSubmit() {
         class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
         @input="patch('sort_order', Number($event.target.value) || 0)"
       >
-    </label>
-
-    <label class="flex items-center gap-2 text-sm" :class="mobileFull ? 'text-[#a3a3a3]' : ''">
-      <input
-        type="checkbox"
-        class="size-4 accent-[#171717]"
-        :checked="form.show_on_mobile"
-        :disabled="mobileFull"
-        @change="patch('show_on_mobile', $event.target.checked)"
-      >
-      於手機 List 顯示
-      <span v-if="mobileFull" class="text-xs">（已滿 {{ MOBILE_LIST_LIMIT }} 筆，請先取消一筆）</span>
     </label>
 
     <div class="flex flex-wrap items-center gap-3 pt-2">

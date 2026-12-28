@@ -32,7 +32,7 @@ async function load() {
   loading.value = false
 
   if (fetchError) {
-    error.value = fetchError.message
+    error.value = toCmsErrorMessage(fetchError)
     return
   }
 
@@ -50,7 +50,7 @@ async function removeCategory(index) {
     if (!confirm(`確定刪除分類「${category.title}」？底下的集數資料不會被刪除，但會變成沒有分類。`)) return
     const { error: deleteError } = await supabase.from('serenade_categories').delete().eq('id', category.id)
     if (deleteError) {
-      error.value = deleteError.message
+      error.value = toCmsErrorMessage(deleteError)
       return
     }
   }
@@ -81,7 +81,7 @@ async function save() {
 
   const saveError = insertError || updateResults.find(r => r.error)?.error
   if (saveError) {
-    error.value = saveError.message
+    error.value = toCmsErrorMessage(saveError)
     return
   }
 

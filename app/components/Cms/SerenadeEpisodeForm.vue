@@ -38,7 +38,14 @@ const urlWarning = computed(() => {
     : '這不是 YouTube 影片連結，前台無法直接播放，點擊後會開新分頁到這個網址'
 })
 
+const urlError = ref('')
+
 function onSubmit() {
+  if (!isSafeHref(form.value.url)) {
+    urlError.value = '連結格式不正確，只允許 http(s) 網址或站內路徑'
+    return
+  }
+  urlError.value = ''
   if (urlWarning.value && !confirm(`${urlWarning.value}。\n\n確定要儲存嗎？`)) return
   emit('submit')
 }
@@ -81,6 +88,7 @@ function onSubmit() {
       <input
         :value="form.title"
         required
+        maxlength="200"
         class="w-full border border-[#d4d4d4] bg-white px-3 py-2 outline-none focus:border-[#171717]"
         placeholder="Ordinary Notes #1 | 도겸X승관 (SEVENTEEN)"
         @input="patch('title', $event.target.value)"
@@ -128,7 +136,8 @@ function onSubmit() {
         <span v-if="form.platform === 'spotify'" class="block text-xs text-[#a3a3a3]">
           直接貼 Spotify 分享連結（點分享 → 複製連結）就好，不用貼嵌入用的 iframe 程式碼
         </span>
-        <span v-if="urlWarning" class="block text-xs text-red-600" role="alert">
+        <span v-if="urlError" class="block text-xs text-red-600" role="alert">{{ urlError }}</span>
+        <span v-else-if="urlWarning" class="block text-xs text-red-600" role="alert">
           {{ urlWarning }}
         </span>
       </label>

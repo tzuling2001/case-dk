@@ -33,7 +33,7 @@ async function load() {
   loading.value = false
 
   if (fetchError) {
-    error.value = fetchError.message
+    error.value = toCmsErrorMessage(fetchError)
     return
   }
   videos.value = normalizeHomeVideos(data?.value)
@@ -58,7 +58,7 @@ async function save() {
   saving.value = false
 
   if (saveError) {
-    error.value = saveError.message
+    error.value = toCmsErrorMessage(saveError)
     return
   }
   message.value = '已儲存。重新部署前台後才會看到新影片。'

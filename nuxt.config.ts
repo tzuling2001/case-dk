@@ -9,6 +9,35 @@ const withBase = (path) => `${baseURL.replace(/\/$/, '')}${path}`
 // 含子路徑的完整站點網址（site.url 只填網域，nuxt-site-config 會自己接 baseURL）
 const siteRootUrl = `${siteUrl.replace(/\/$/, '')}${baseURL}`
 
+if (!process.env.NUXT_PUBLIC_SUPABASE_URL || !process.env.NUXT_PUBLIC_SUPABASE_ANON_KEY) {
+  throw new Error(
+    '缺少 NUXT_PUBLIC_SUPABASE_URL／NUXT_PUBLIC_SUPABASE_ANON_KEY 環境變數，請設定後再啟動或建置（本機可參考 .env.example）。',
+  )
+}
+
+// CSP 的 connect-src／img-src／media-src 要涵蓋 Supabase（REST API + Storage 檔案都走同一個 origin）
+const supabaseOrigin = new URL(process.env.NUXT_PUBLIC_SUPABASE_URL).origin
+
+// 後台縮圖／封面圖欄位允許管理者貼任意 http(s) 圖片網址（見 app/utils/url.js 的 isSafeHref），
+// 無法預先列出網域白名單，img-src 因此放寬到任意 https。
+// script-src 的 unsafe-inline：Nuxt 4 在產出的靜態頁面裡會內嵌 window.__NUXT__ / __NUXT_SITE_CONFIG__
+// 這兩段 inline script（含 runtime config，內容每次 build 都不同），屬於框架核心機制、關不掉，
+// 用 CSP hash 會因為 runtime config（如 anon key）變動而要每次 build 後重算，維護成本過高，
+// 因此在這裡放行 inline script；本專案已確認沒有 v-html，且所有 URL 欄位皆有協定過濾，殘留風險可接受。
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  `img-src 'self' https: data: ${supabaseOrigin}`,
+  `media-src 'self' ${supabaseOrigin}`,
+  `connect-src 'self' ${supabaseOrigin}`,
+  'frame-src https://www.youtube.com https://www.youtube-nocookie.com',
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ')
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
@@ -39,11 +68,8 @@ export default defineNuxtConfig({
       appDefaultLang: siteLang,
       appUrl: siteUrl,
       appOgImage: process.env.NUXT_PUBLIC_APP_OG_IMAGE || '/assets/key-visual.jpg',
-      // 本機 Supabase demo 預設；正式環境用 NUXT_PUBLIC_SUPABASE_* 覆寫
-      supabaseUrl: process.env.NUXT_PUBLIC_SUPABASE_URL || 'http://127.0.0.1:54321',
-      supabaseAnonKey:
-        process.env.NUXT_PUBLIC_SUPABASE_ANON_KEY
-        || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0',
+      supabaseUrl: process.env.NUXT_PUBLIC_SUPABASE_URL,
+      supabaseAnonKey: process.env.NUXT_PUBLIC_SUPABASE_ANON_KEY,
     },
   },
 
@@ -59,14 +85,12 @@ export default defineNuxtConfig({
   },
 
   robots: {
-    // 搜尋引擎只讀網域根目錄的 /robots.txt，部署在子路徑時產生了也不會生效（模組也會報錯）
-    // 頁面層的 noindex meta 仍由 routeRules 的 robots 控制
     robotsTxt: baseURL === '/',
-    disallow: ['/old', '/cms', '/cms/**'],
+    disallow: ['/cms', '/cms/**'],
   },
 
   sitemap: {
-    exclude: ['/old', '/cms', '/cms/**'],
+    exclude: ['/cms', '/cms/**'],
   },
 
   schemaOrg: {
@@ -120,15 +144,13 @@ export default defineNuxtConfig({
         'X-Frame-Options': 'SAMEORIGIN',
         'Referrer-Policy': 'strict-origin-when-cross-origin',
         'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+        'Content-Security-Policy': CSP,
         ...(isProd
           ? {
               'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
             }
           : {}),
       },
-    },
-    '/old': {
-      robots: 'noindex, nofollow',
     },
     '/cms/**': {
       robots: 'noindex, nofollow',

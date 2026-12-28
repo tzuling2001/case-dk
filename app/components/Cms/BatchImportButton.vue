@@ -1,5 +1,6 @@
 <script setup>
 import { cmsBatchSchemas } from '../../data/cmsBatchSchemas'
+import { buildCmsBatchMarkdown } from './cmsBatchMarkdown'
 
 const props = defineProps({
   // cmsBatchSchemas 的 key，例如 'covers'、'live_recaps'
@@ -155,7 +156,7 @@ async function startImport() {
   importing.value = false
 
   if (error) {
-    importMessage.value = `匯入失敗：${error.message}`
+    importMessage.value = `匯入失敗：${toCmsErrorMessage(error)}`
     return
   }
 

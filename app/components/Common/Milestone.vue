@@ -22,7 +22,7 @@ const chromeHeight = ref(0)
 const chromeTop = ref(0)
 /** 手機 List 目前捲到的年份 */
 const listYear = ref(null)
-// 里程碑在掛載後才載入，靜態 HTML 沒有內容，所以這裡可以用 JS 切換版型
+// 靜態 HTML 一律輸出桌面版型，掛載後才依螢幕寬度切換成手機版
 const isMobile = useMediaQuery('(max-width: 767.98px)')
 
 let chromeResizeObserver = null
@@ -71,44 +71,48 @@ const copy = computed(() => {
 })
 
 // ===============================
-// Fetch（入口統一拉一次，傳給 layout）
+// Fetch（SSR／generate 階段就拉好，首頁 HTML 直接含資料）
 // ===============================
-async function loadMilestones() {
-  try {
-    const { data, error } = await supabase
-      .from('milestones')
-      // 用 * 而不列欄位：正式資料庫還沒套用 show_on_mobile 的 migration 時，前台也能正常載入
-      .select('*')
-      .order('date', { ascending: true })
-      .order('sort_order', { ascending: false })
+function mapMilestoneRow(row) {
+  const { time, year, day, yearNum } = parseMilestoneDate(row.date)
+  const { brand, zh } = parseMilestoneTitle(row.title)
+  const url = isSafeHref(row.url) ? row.url : ''
+  const coverImg = isSafeHref(row.cover_img) ? row.cover_img : ''
 
-    if (error) throw error
-
-    items.value = (data || []).map((row) => {
-      const { time, year, day, yearNum } = parseMilestoneDate(row.date)
-      const { brand, zh } = parseMilestoneTitle(row.title)
-
-      return {
-        id: row.id,
-        date: row.date,
-        category: row.category || '',
-        title: row.title || '',
-        description: row.description || '',
-        url: row.url || '',
-        time,
-        year,
-        day,
-        yearNum,
-        brand,
-        zh,
-        image: withBase(app.baseURL, milestoneCover(row.cover_img)),
-        showOnMobile: Boolean(row.show_on_mobile),
-      }
-    })
-  } catch (err) {
-    console.error('[Milestone] milestones fetch failed', err)
+  return {
+    id: row.id,
+    date: row.date,
+    category: row.category || '',
+    title: row.title || '',
+    description: row.description || '',
+    url,
+    time,
+    year,
+    day,
+    yearNum,
+    brand,
+    zh,
+    image: withBase(app.baseURL, milestoneCover(coverImg)),
   }
 }
+
+const { data: milestoneRows } = await useAsyncData(
+  'milestones',
+  async () => {
+    const { data, error } = await supabase
+      .from('milestones')
+      .select('id, date, category, title, description, url, cover_img')
+      .order('date', { ascending: true })
+      .order('sort_order', { ascending: false })
+    if (error) throw error
+    return data || []
+  },
+  { default: () => [] },
+)
+
+watch(milestoneRows, (rows) => {
+  items.value = (rows || []).map(mapMilestoneRow)
+}, { immediate: true })
 
 // ===============================
 // fn
@@ -166,7 +170,6 @@ watch([activeView, isMobile], async () => {
 })
 
 onMounted(async () => {
-  await loadMilestones()
   await nextTick()
   await syncChromeHeight()
   ScrollTrigger.refresh()
