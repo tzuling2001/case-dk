@@ -17,6 +17,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    env:
+      # nuxt.config.ts 在 nuxt prepare（yarn install 的 postinstall）階段就會檢查這兩個變數，
+      # 所以要放在 job 層級，讓 install 步驟也讀得到，不能只設在 yarn generate 那一步。
+      NUXT_PUBLIC_SUPABASE_URL: ${{ secrets.NUXT_PUBLIC_SUPABASE_URL }}
+      NUXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NUXT_PUBLIC_SUPABASE_ANON_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,8 +31,6 @@ jobs:
       - run: yarn install --frozen-lockfile
       - run: yarn generate
         env:
-          NUXT_PUBLIC_SUPABASE_URL: ${{ secrets.NUXT_PUBLIC_SUPABASE_URL }}
-          NUXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NUXT_PUBLIC_SUPABASE_ANON_KEY }}
           NUXT_APP_BASE_URL: /case-dk/
           # 站點識別（公開資訊；.env 不進 git，CI 只讀得到這裡設定的值）
           NUXT_PUBLIC_APP_TITLE: '鈴音知春 · Until the Lilies Bloom'
