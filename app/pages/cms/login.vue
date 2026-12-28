@@ -68,6 +68,13 @@ async function onSubmit() {
       >
         {{ pending ? '登入中…' : '登入' }}
       </button>
+
+      <NuxtLink
+        to="/cms/reset-password"
+        class="block text-center text-sm text-[#525252] underline-offset-2 hover:underline"
+      >
+        忘記密碼？
+      </NuxtLink>
     </form>
   </div>
 </template>
