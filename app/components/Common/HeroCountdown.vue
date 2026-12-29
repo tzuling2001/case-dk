@@ -25,12 +25,12 @@ const parts = computed(() => diffParts(now.value, Date.parse(props.target)))
 </script>
 
 <template>
-  <div class="w-full max-w-[640px] text-white">
+  <div class="w-full text-white">
     <p class="sr-only">
       {{ label }}：{{ parts.months }} 個月，共 {{ parts.days }} 天 {{ parts.hours }} 小時 {{ parts.minutes }} 分鐘 {{ parts.seconds }} 秒
     </p>
 
-    <div aria-hidden="true" class="tabular-nums">
+    <div aria-hidden="true" class="tabular-nums w-fit mx-auto">
       <div class="flex items-baseline justify-between">
         <span class="text-[clamp(72px,11vw,128px)] font-normal leading-none">{{ parts.months }}</span>
         <span class="text-[clamp(32px,5.5vw,64px)] leading-none">mon.</span>

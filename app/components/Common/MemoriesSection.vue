@@ -286,7 +286,7 @@ onBeforeUnmount(() => {
       <div
         class="flex items-center justify-between px-6 pb-10 font-helvetica font-light text-xs text-black md:px-[4.9%] md:pb-12 md:text-sm"
       >
-        <p>Dokyeom Archive</p>
+        <p>Dokyeom <br class="md:hidden">Archive</p>
         <NuxtLink
           v-if="showNextLink"
           :to="safeNextTo"

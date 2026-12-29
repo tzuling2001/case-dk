@@ -44,8 +44,8 @@ const { data: episodeRows } = useAsyncData(
 
 const categories = computed(() => serenadeCategories(categoryRows.value, episodeRows.value))
 
-// 一次只展開一個分類；-1 為全部收合
-const openIndex = ref(0)
+// 一次只展開一個分類；-1 為全部收合，預設全部收合
+const openIndex = ref(-1)
 // 目前 hover／focus 中的集數（用 url 當 key）
 const hoveredEpisodeUrl = ref('')
 // 目前點擊播放中的集數
