@@ -54,7 +54,7 @@ onBeforeUnmount(() => {
       <button
         type="button"
         aria-label="關閉選單"
-        class="absolute right-4 top-[9px] flex md:right-[calc(4.9vw-11px)] md:top-[10.5px] size-11 items-center justify-center"
+        class="absolute right-4 top-[9px] flex md:right-[calc(4.9vw-11px)] md:top-[10.5px] size-11 items-center justify-center touch:opacity-60"
         @click="open = false"
       >
         <!-- 與 Header 的漢堡鈕疊在同一個位置、同步變形，看起來是同一顆 -->
@@ -71,7 +71,7 @@ onBeforeUnmount(() => {
           >
             <NuxtLink
               :to="item.value"
-              class="flex h-12 items-center text-[19px] leading-none"
+              class="flex h-12 items-center text-[19px] leading-none touch:opacity-60"
               :aria-current="isActive(item) ? 'page' : undefined"
               @click="open = false"
             >

@@ -121,7 +121,7 @@ defineExpose({ scrollToYear, scrollToId })
               type="button"
               aria-label="快速跳轉至指定里程碑"
               @click.stop="selectSkipTo"
-              class="pointer-events-auto relative flex h-8 w-[104px] items-center justify-center rounded-full border border-black text-xl leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-[37px] md:w-[123px] md:text-2xl"
+              class="pointer-events-auto relative flex h-8 w-[104px] items-center justify-center rounded-full border border-black text-xl leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-[37px] md:w-[123px] md:text-2xl touch:opacity-60"
             >
               Skip
             </button>

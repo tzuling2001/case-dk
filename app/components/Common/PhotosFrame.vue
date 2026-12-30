@@ -76,7 +76,7 @@ const scrollDown = () => {
         <button
           v-if="scrollButton"
           type="button"
-          class="pointer-events-auto relative flex h-8 w-[107px] items-center justify-center rounded-full border border-black bg-bgc-mist text-xl leading-none transition-colors hover:bg-black hover:text-white md:bg-white"
+          class="pointer-events-auto relative flex h-8 w-[107px] items-center justify-center rounded-full border border-black bg-bgc-mist text-xl leading-none transition-colors hover:bg-black hover:text-white touch:opacity-60 md:bg-white"
           :class="atEnd ? 'invisible' : ''"
           @click="scrollDown"
         >

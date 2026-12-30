@@ -124,7 +124,7 @@ onUnmounted(() => {
         <li v-for="ep in series.episodes" :key="ep.id">
           <button
             type="button"
-            class="group text-[24px] flex items-center gap-3"
+            class="group text-[24px] flex items-center gap-3 touch:opacity-60"
             :class="ep.id === currentEpisodeId ? 'underline' : 'opacity-70 hover:opacity-100'"
             :aria-current="ep.id === currentEpisodeId ? 'true' : undefined"
             @pointerenter="onItemEnter(ep)"

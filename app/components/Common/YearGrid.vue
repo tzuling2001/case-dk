@@ -51,7 +51,7 @@ const yearRows = computed(() => {
         <button
           v-if="year !== null"
           type="button"
-          class="relative block py-2.5 transition-opacity enabled:hover:opacity-60 disabled:opacity-30 md:py-0"
+          class="relative block py-2.5 transition-opacity enabled:hover:opacity-60 enabled:touch:opacity-60 disabled:opacity-30 md:py-0"
           :disabled="!isAvailable(year)"
           @click="emit('select', year)"
         >

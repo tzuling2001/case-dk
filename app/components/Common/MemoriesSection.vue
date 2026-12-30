@@ -290,14 +290,14 @@ onBeforeUnmount(() => {
         <NuxtLink
           v-if="showNextLink"
           :to="safeNextTo"
-          class="pointer-events-auto relative flex h-8 min-w-[104px] items-center justify-center rounded-full border border-black px-4 text-xl leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-[37px] md:min-w-[123px] md:text-2xl"
+          class="pointer-events-auto relative flex h-8 min-w-[104px] items-center justify-center rounded-full border border-black px-4 text-xl leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-[37px] md:min-w-[123px] md:text-2xl touch:opacity-60"
         >
           {{ nextLabel }}
         </NuxtLink>
         <button
           v-else
           type="button"
-          class="pointer-events-auto relative flex h-8 w-[104px] items-center justify-center rounded-full border border-black text-xl leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-[37px] md:w-[123px] md:text-2xl"
+          class="pointer-events-auto relative flex h-8 w-[104px] items-center justify-center rounded-full border border-black text-xl leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-[37px] md:w-[123px] md:text-2xl touch:opacity-60"
           @click="onScrollClick"
         >
           Scroll
@@ -368,7 +368,7 @@ onBeforeUnmount(() => {
             :href="item.url"
             target="_blank"
             rel="noopener noreferrer"
-            class="block aspect-[264/147] overflow-hidden bg-neutral-200 transition-opacity hover:opacity-80"
+            class="block aspect-[264/147] overflow-hidden bg-neutral-200 transition-opacity hover:opacity-80 touch:opacity-60"
           >
             <img
               v-if="item.image"
@@ -406,7 +406,7 @@ onBeforeUnmount(() => {
           <button
             v-else
             type="button"
-            class="mt-2 flex h-8 items-center justify-center rounded-full border border-black px-5 text-sm font-light leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+            class="mt-2 flex h-8 items-center justify-center rounded-full border border-black px-5 text-sm font-light leading-none touch:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
             @click="requestMore"
           >
             Load more

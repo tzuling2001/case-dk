@@ -245,7 +245,7 @@ onBeforeUnmount(() => {
                     v-for="label in views"
                     :key="label"
                     type="button"
-                    class="inline-flex items-center gap-2.5 transition-opacity hover:opacity-60"
+                    class="inline-flex items-center gap-2.5 transition-opacity hover:opacity-60 touch:opacity-60"
                     :aria-current="activeView === label ? 'page' : undefined"
                     :class="activeView === label ? 'opacity-100' : 'opacity-40'"
                     @click="selectView(label)"

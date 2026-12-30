@@ -49,7 +49,7 @@ const LINKS = [
         >
           <NuxtLink
             :to="link.to"
-            class="flex h-12 items-center gap-4 text-[19px] leading-none transition-opacity hover:opacity-60 md:-my-3 md:h-auto md:py-3 md:text-sm"
+            class="flex h-12 items-center gap-4 text-[19px] leading-none transition-opacity hover:opacity-60 touch:opacity-60 md:-my-3 md:h-auto md:py-3 md:text-sm"
           >
             <AtomRevealText class="flex items-center gap-4" :delay="0.35 + index * 0.1">
               <span class="hidden size-1 shrink-0 bg-current md:block" aria-hidden="true" />

@@ -198,7 +198,7 @@ const scrollPastHero = () => {
           <p>{{ hero.archive }}</p>
           <button
             type="button"
-            class="pointer-events-auto relative flex h-[37px] w-[123px] items-center justify-center rounded-full border border-white text-2xl leading-none"
+            class="pointer-events-auto relative flex h-[37px] w-[123px] items-center justify-center rounded-full border border-white text-2xl leading-none touch:!opacity-60"
             :style="fadeStyle(frame.chrome)"
             @click="scrollPastHero"
           >

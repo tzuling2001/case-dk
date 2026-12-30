@@ -41,7 +41,7 @@ function isActive(item) {
     <div
       class="pointer-events-auto flex items-start justify-between gap-6 px-4 pt-[15px] font-helvetica text-sm font-light leading-[17px] text-white md:px-[4.9vw] md:pt-6 lg:grid lg:grid-cols-[14.96vw_1fr_auto] lg:gap-x-0 lg:pt-[38px]"
     >
-      <NuxtLink to="/" class="shrink-0 transition-opacity hover:opacity-70">
+      <NuxtLink to="/" class="shrink-0 transition-opacity hover:opacity-70 touch:opacity-60">
         <span class="hidden md:inline">{{ title }}</span>
         <span class="block text-base leading-[19px] md:hidden">
           <span v-for="word in archiveWords" :key="word" class="block">{{ word }}</span>
@@ -53,7 +53,7 @@ function isActive(item) {
           <li v-for="item in navItems" :key="`${item.title}-${item.value}`">
             <NuxtLink
               :to="hrefOf(item)"
-              class="inline-flex items-center gap-3.5 transition-opacity hover:opacity-70"
+              class="inline-flex items-center gap-3.5 transition-opacity hover:opacity-70 touch:opacity-60"
               :aria-current="isActive(item) ? 'page' : undefined"
             >
               <span class="size-1 shrink-0 bg-current" aria-hidden="true" />
@@ -68,7 +68,7 @@ function isActive(item) {
         :href="safeInstagram"
         target="_blank"
         rel="noopener noreferrer"
-        class="ml-auto hidden shrink-0 transition-opacity hover:opacity-70 md:block"
+        class="ml-auto hidden shrink-0 transition-opacity hover:opacity-70 touch:opacity-60 md:block"
       >
         {{ social.title }}
       </a>
@@ -79,7 +79,7 @@ function isActive(item) {
         aria-label="開啟選單"
         aria-haspopup="dialog"
         :aria-expanded="menuOpen"
-        class="-mb-6 -mt-1.5 flex size-11 md:-mr-[11px] md:-mt-[13.5px] shrink-0 items-center justify-center lg:hidden"
+        class="-mb-6 -mt-1.5 flex size-11 md:-mr-[11px] md:-mt-[13.5px] shrink-0 items-center justify-center lg:hidden touch:opacity-60"
         @click="menuOpen = true"
       >
         <AtomMenuIcon :open="menuOpen" />

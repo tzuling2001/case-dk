@@ -99,7 +99,7 @@ defineExpose({ scrollToYear })
     <div class="pointer-events-none sticky bottom-0 z-10 flex justify-center gap-2 bg-gradient-to-t from-bgc-mist from-60% to-transparent pb-6 pt-12">
       <button
         type="button"
-        class="pointer-events-auto relative h-6 w-[113px] rounded-full border border-black bg-black text-[15px] font-light leading-none text-white after:absolute after:-inset-x-1 after:-inset-y-2.5"
+        class="pointer-events-auto relative h-6 w-[113px] rounded-full border border-black bg-black text-[15px] font-light leading-none text-white after:absolute after:-inset-x-1 after:-inset-y-2.5 touch:opacity-60"
         @click="emit('overview')"
       >
         OVERVIEW
@@ -108,7 +108,7 @@ defineExpose({ scrollToYear })
         v-if="skipTo"
         type="button"
         aria-label="快速跳轉至指定里程碑"
-        class="pointer-events-auto relative h-6 w-20 rounded-full border border-black bg-bgc-mist text-[15px] font-light leading-none after:absolute after:-inset-x-1 after:-inset-y-2.5"
+        class="pointer-events-auto relative h-6 w-20 rounded-full border border-black bg-bgc-mist text-[15px] font-light leading-none after:absolute after:-inset-x-1 after:-inset-y-2.5 touch:opacity-60"
         @click="skip"
       >
         SKIP

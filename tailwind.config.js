@@ -1,3 +1,4 @@
+const plugin = require('tailwindcss/plugin')
 const animate = require('tailwindcss-animate')
 
 /** @type {import('tailwindcss').Config} */
@@ -256,5 +257,20 @@ module.exports = {
       }
     }
   },
-  plugins: [animate]
+  // Tailwind 未來相容設定：
+  // 僅在裝置支援 hover 時才輸出 hover 規則，避免行動裝置誤觸發 hover 狀態。
+  future: {
+    hoverOnlyWhenSupported: true
+  },
+  // 自訂觸控裝置專用 variant：
+  // - touch: 元件本身在 touch 裝置按下時套用
+  // - group-touch: group 容器在 touch 裝置按下時，套用到子元素
+  // 目的：補齊行動端無 hover 的互動回饋（以 active 取代 hover）
+  plugins: [
+    animate,
+    plugin(function ({ addVariant }) {
+      addVariant('touch', '@media (hover: none) { &:active }')
+      addVariant('group-touch', '@media (hover: none) { :merge(.group):active & }')
+    })
+  ]
 }
