@@ -26,9 +26,9 @@ const cardInView = useInView(cardRef)
 const cardEntered = useInView(cardRef, { once: true, threshold: 0.2 })
 const countdownEntered = useInView(countdownRef, { once: true, threshold: 0.2 })
 
-const now = useNow()
-const countdownTarget = Date.parse(hero.countdown.target)
-const countdown = computed(() => diffParts(now.value, countdownTarget))
+const countdownVisible = useInView(countdownRef, { threshold: 0.2 })
+
+const { parts: countdown, phase: countdownPhase } = useCountdown(() => hero.countdown.target, () => countdownVisible.value)
 
 const enterClass = (entered) => [
   'transition duration-1000 ease-out motion-reduce:transition-none',
@@ -103,7 +103,7 @@ const scrollPastHero = () => {
       </div>
 
       <div ref="countdownRef" class="mt-5 px-[11px]" :class="enterClass(countdownEntered)">
-        <CommonHeroCountdownMobile :parts="countdown" :label="hero.countdown.label" />
+        <CommonHeroCountdownMobile :parts="countdown" :label="hero.countdown.label" :phase="countdownPhase" />
       </div>
     </div>
   </section>

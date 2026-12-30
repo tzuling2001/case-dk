@@ -187,6 +187,7 @@ const scrollPastHero = () => {
           <CommonHeroCountdown
             :target="hero.countdown.target"
             :label="hero.countdown.label"
+            :active="frame.countdown > 0"
             :divider-src="asset('/assets/hero/countdown-divider.svg')"
           />
         </div>
