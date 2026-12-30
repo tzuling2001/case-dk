@@ -1,5 +1,8 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
-const siteUrl = process.env.NUXT_PUBLIC_APP_URL || 'http://localhost:3000'
+// VERCEL_PROJECT_PRODUCTION_URL 由 Vercel 自動提供（正式網域，不含 https://）；沒設 NUXT_PUBLIC_APP_URL 時用它
+const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+const siteUrl = process.env.NUXT_PUBLIC_APP_URL
+  || (vercelUrl ? `https://${vercelUrl}` : 'http://localhost:3000')
 const siteName = process.env.NUXT_PUBLIC_APP_TITLE || ''
 const siteDescription = process.env.NUXT_PUBLIC_APP_DESC || ''
 const siteLang = process.env.NUXT_PUBLIC_APP_DEFAULT_LANG || 'zh-Hant'

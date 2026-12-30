@@ -36,7 +36,8 @@ export function usePageSeo(input = {}) {
 
   const siteName = config.public.appTitle || ''
   const siteDesc = config.public.appDesc || ''
-  const siteUrl = config.public.appUrl || ''
+  // 環境變數設成空字串時會蓋掉 nuxt.config 的 appUrl，改用 site.url（同一個來源，但不會被蓋掉）
+  const siteUrl = config.public.appUrl || useSiteConfig().url || ''
   // 部署在子路徑（例如 /case-dk/）時，站內路徑都要接在 baseURL 後面
   const siteRoot = siteUrl
     ? `${siteUrl.replace(/\/$/, '')}${config.app.baseURL || '/'}`
