@@ -127,7 +127,7 @@ export default defineNuxtConfig({
         { rel: 'stylesheet', href: withBase('/fonts/noto-sans-kr-hangul.css') },
         {
           rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400&family=Cinzel+Decorative:wght@400;700&family=Dosis:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&family=Inter:wght@300;400;500;700&display=swap',
+          href: 'https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400&family=Cinzel+Decorative:wght@400;700&family=Dosis:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600&family=Roboto:wght@300;400;500;700&display=swap',
         },
       ],
     },

@@ -50,7 +50,7 @@ onBeforeUnmount(() => {
     @close="open = false"
     @click.self="open = false"
   >
-    <div class="panel absolute right-0 top-0 max-h-full w-[70%] max-w-[320px] overflow-y-auto bg-black/[.93] pb-6 pl-8 pr-[26px] pt-16 font-helvetica font-light text-white">
+    <div class="panel absolute right-0 top-0 max-h-full w-[70%] max-w-[320px] overflow-y-auto bg-black/[.93] pb-6 pl-8 pr-[26px] pt-16 font-roboto font-light text-white">
       <button
         type="button"
         aria-label="關閉選單"

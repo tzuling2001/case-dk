@@ -42,7 +42,7 @@ const scrollDown = () => {
 </script>
 
 <template>
-  <section ref="root" class="relative flex min-h-svh flex-col overflow-x-clip bg-bgc-mist font-helvetica font-light text-black md:bg-white">
+  <section ref="root" class="relative flex min-h-svh flex-col overflow-x-clip bg-bgc-mist font-roboto font-light text-black md:bg-white">
     <div class="relative flex flex-1 flex-col" :class="pin ? 'pinned' : ''">
       <!-- 設計稿 234×382，靠右上；圖檔本身已帶 43% 透明度，這裡只再乘 16% -->
       <img

@@ -273,7 +273,7 @@ onBeforeUnmount(() => {
 <template>
   <div
     ref="root"
-    class="relative min-h-screen w-full bg-white font-helvetica text-black pt-[72px]"
+    class="relative min-h-screen w-full bg-white font-roboto text-black pt-[72px]"
   >
     <!-- skip to：sticky 不擋列表；底部熱區接 hover，面板再滑上來 -->
     <div

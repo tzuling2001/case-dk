@@ -18,7 +18,7 @@ const LINKS = [
 </script>
 
 <template>
-  <section class="relative isolate flex h-svh min-h-[520px] flex-col bg-bgc-mist px-8 font-helvetica text-black md:block md:bg-white md:px-0">
+  <section class="relative isolate flex h-svh min-h-[520px] flex-col bg-bgc-mist px-8 font-roboto text-black md:block md:bg-white md:px-0">
     <CommonPhotoStack v-if="stackImages.length" :images="stackImages" />
     <div class="h-header shrink-0 md:hidden" aria-hidden="true" />
 

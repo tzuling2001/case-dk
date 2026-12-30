@@ -274,7 +274,7 @@ onBeforeUnmount(() => {
   <section
     :id="sectionId"
     ref="section"
-    class="relative min-h-screen bg-white font-helvetica text-black"
+    class="relative min-h-screen bg-white font-roboto text-black"
   >
     <!-- 固定在視窗底部：捲動中收合，停止捲動後再顯示 -->
     <div
@@ -284,7 +284,7 @@ onBeforeUnmount(() => {
       style="background: linear-gradient(to top, #fff 0%, rgba(255,255,255,0.92) 45%, rgba(255,255,255,0.55) 72%, rgba(255,255,255,0) 100%)"
     >
       <div
-        class="flex items-center justify-between px-6 pb-10 font-helvetica font-light text-xs text-black md:px-[4.9%] md:pb-12 md:text-sm"
+        class="flex items-center justify-between px-6 pb-10 font-roboto font-light text-xs text-black md:px-[4.9%] md:pb-12 md:text-sm"
       >
         <p>Dokyeom <br class="md:hidden">Archive</p>
         <NuxtLink

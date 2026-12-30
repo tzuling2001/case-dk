@@ -97,7 +97,7 @@ const scrollPastHero = () => {
   >
     <div
       ref="stageRef"
-      class="sticky top-0 h-svh overflow-hidden bg-white font-helvetica font-light"
+      class="sticky top-0 h-svh overflow-hidden bg-white font-roboto font-light"
     >
       <!-- 卡片列：第一張是背景影片；包在 z-0 容器裡，卡片再多 z-index 也不會蓋過文字層 -->
       <div class="absolute inset-0 z-0">

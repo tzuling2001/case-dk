@@ -8,7 +8,7 @@ const { hero } = homeData
 </script>
 
 <template>
-  <div class="relative flex flex-col z-10 w-full px-8 md:px-16 font-helvetica font-light text-white min-h-screen pb-10 pt-4 md:pt-[73px]">
+  <div class="relative flex flex-col z-10 w-full px-8 md:px-16 font-roboto font-light text-white min-h-screen pb-10 pt-4 md:pt-[73px]">
     <!-- 撐出固定 Header 的高度；padding-top 只對應設計稿間距（桌面標題 top 145 − 72＝73，手機 16） -->
     <div class="h-header shrink-0" aria-hidden="true" />
     <h2

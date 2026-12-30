@@ -416,7 +416,7 @@ onUnmounted(() => {
   <section
     ref="rootEl"
     aria-labelledby="serenade-title"
-    class="relative w-full isolate flex flex-col font-helvetica font-light text-white"
+    class="relative w-full isolate flex flex-col font-roboto font-light text-white"
   >
     <div class="grid w-full grid-cols-1 gap-10 md:grid-cols-12 md:gap-[clamp(24px,3.6vw,42px)]">
       <!-- 左欄：分類清單 -->

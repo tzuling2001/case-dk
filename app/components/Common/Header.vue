@@ -39,7 +39,7 @@ function isActive(item) {
   -->
   <header class="pointer-events-none fixed inset-x-0 top-0 z-50 h-header mix-blend-difference">
     <div
-      class="pointer-events-auto flex items-start justify-between gap-6 px-4 pt-[15px] font-helvetica text-sm font-light leading-[17px] text-white md:px-[4.9vw] md:pt-6 lg:grid lg:grid-cols-[14.96vw_1fr_auto] lg:gap-x-0 lg:pt-[38px]"
+      class="pointer-events-auto flex items-start justify-between gap-6 px-4 pt-[15px] font-roboto text-sm font-light leading-[17px] text-white md:px-[4.9vw] md:pt-6 lg:grid lg:grid-cols-[14.96vw_1fr_auto] lg:gap-x-0 lg:pt-[38px]"
     >
       <NuxtLink to="/" class="shrink-0 transition-opacity hover:opacity-70 touch:opacity-60">
         <span class="hidden md:inline">{{ title }}</span>

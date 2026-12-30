@@ -47,7 +47,7 @@ const scrollPastHero = () => {
   <section
     ref="sectionRef"
     aria-label="Until the Lilies Bloom"
-    class="bg-bgc-mist font-helvetica font-light text-black"
+    class="bg-bgc-mist font-roboto font-light text-black"
   >
     <div ref="videoRef" class="relative aspect-[360/359] max-h-svh w-full overflow-hidden text-white">
       <CommonBackgroundVideo
