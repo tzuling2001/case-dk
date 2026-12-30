@@ -23,12 +23,7 @@ const { hero } = homeData
     <!-- 手機改由下方的 CommonSiteCredits 顯示 -->
     <div class="hidden w-full items-center justify-between pt-10 text-sm md:flex">
       <p>{{ hero.archive }}</p>
-      <NuxtLink
-        to="/live-recap"
-        class="pointer-events-auto relative flex h-8 w-[104px] items-center justify-center rounded-full border border-white text-xl leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:h-[37px] md:w-[123px] md:text-2xl touch:opacity-60"
-      >
-        Live Recap
-      </NuxtLink>
+      <AtomButton to="/live-recap" size="sm">Live Recap</AtomButton>
       <p>{{ hero.birthday }}</p>
     </div>
   </div>
