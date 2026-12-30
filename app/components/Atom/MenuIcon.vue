@@ -36,9 +36,9 @@ defineProps({
   height: 2px;
   background: currentColor;
   transition:
-    rotate 0.2s ease-in,
-    translate 0.2s ease-out 0.2s,
-    scale 0.2s ease-out 0.2s;
+    rotate 0.15s ease-in,
+    translate 0.15s ease-out 0.15s,
+    scale 0.15s ease-out 0.15s;
 }
 
 .line-top {
@@ -53,9 +53,9 @@ defineProps({
 .is-open .line {
   translate: 0 0;
   transition:
-    translate 0.2s ease-in,
-    scale 0.2s ease-in,
-    rotate 0.2s ease-out 0.2s;
+    translate 0.15s ease-in,
+    scale 0.15s ease-in,
+    rotate 0.15s ease-out 0.15s;
 }
 
 .is-open .line-top {
