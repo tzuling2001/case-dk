@@ -6,6 +6,7 @@ const NAV = [
   { to: '/cms/serenade', label: '小夜曲' },
   { to: '/cms/covers', label: '翻唱' },
   { to: '/cms/dk-time', label: 'DK TIME' },
+  { to: '/cms/inside-seventeen', label: 'INSIDE SEVENTEEN' },
   { to: '/cms/live-recaps', label: '直播回顧' },
   { to: '/cms/photos', label: '照片' },
   { to: '/cms/audit-log', label: '操作紀錄' },
