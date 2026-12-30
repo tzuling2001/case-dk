@@ -49,7 +49,11 @@ function applyProgress(value) {
     const botExtra = i < n - 1 ? seamPx * local : 0
     const topInset = `calc(${bandTop + bandH * (1 - local)}% - ${topExtra}px)`
     const bottomInset = `calc(${bandBottom}% - ${botExtra}px)`
-    gsap.set(el, { clipPath: `inset(${topInset} 0 ${bottomInset} 0)` })
+    // 還沒開始關的葉片要真正隱藏：只裁到高度 0 時，邊界若落在半個像素上仍會畫出一條細線
+    gsap.set(el, {
+      clipPath: `inset(${topInset} 0 ${bottomInset} 0)`,
+      visibility: local > 0 ? 'visible' : 'hidden',
+    })
   })
 }
 
@@ -107,11 +111,12 @@ onBeforeUnmount(() => {
     class="pointer-events-none relative h-screen w-full overflow-hidden"
     aria-hidden="true"
   >
+    <!-- 預設 invisible，由 applyProgress 的 inline style 打開；不寫進 :style，重新渲染時才不會被蓋回隱藏 -->
     <div
       v-for="n in stripes"
       :key="n"
       :ref="(el) => setStripe(el, n - 1)"
-      class="absolute inset-0 bg-cover bg-center"
+      class="invisible absolute inset-0 bg-cover bg-center"
       :style="{
         zIndex: n,
         backgroundColor: color,
