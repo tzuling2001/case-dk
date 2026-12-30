@@ -306,7 +306,7 @@ onBeforeUnmount(() => {
             alt=""
             width="18"
             height="6"
-            class="absolute left-1/2 top-full mt-[17px] -translate-x-1/2"
+            class="absolute left-1/2 top-full mt-[17px] -translate-x-1/2 animate-scroll-hint motion-reduce:animate-none"
             draggable="false"
             aria-hidden="true"
           >
