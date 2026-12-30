@@ -83,6 +83,7 @@ defineExpose({ scrollToYear, scrollToId })
         ref="rail"
         :items="items"
         @focus="onFocus"
+        @select="scrollToIndex"
       />
 
       <!-- 焦點標記：垂直導線 + 品牌／中文說明 -->

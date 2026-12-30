@@ -6,7 +6,7 @@ const props = defineProps({
   items: { type: Array, default: () => [] },
 })
 
-const emit = defineEmits(['focus', 'ready'])
+const emit = defineEmits(['focus', 'ready', 'select'])
 
 // ===============================
 // Constants
@@ -96,6 +96,19 @@ function go(index) {
   target.value = clamp(index)
   wake()
 }
+
+// active 那張有連結就照 <a> 開新分頁；其他張先移到焦點
+// 位置由捲動進度決定，所以交給父層捲過去；只改這裡的 current，下次捲動就會彈回原位
+function onCardClick(event, index) {
+  if (index === focusIndex.value) return
+  event.preventDefault()
+  emit('select', index)
+}
+
+const cardAttrs = (item) =>
+  item.url
+    ? { href: item.url, target: '_blank', rel: 'noopener noreferrer', draggable: 'false' }
+    : { type: 'button' }
 
 function indexOfYear(year) {
   const y = String(year)
@@ -188,6 +201,8 @@ function styleOf(index) {
     left: `calc(31vw + ${vw(x)})`,
     marginTop: vw(y),
     opacity: String(1 - smoothstep(4, 6, abs)),
+    // 完全透明的卡片不能點
+    pointerEvents: abs < 6 ? undefined : 'none',
     zIndex: String(Math.round(50 - abs * 5)),
     transform: 'translate3d(-50%, -50%, 0)',
   }
@@ -222,13 +237,14 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="relative h-full w-full overflow-hidden">
-    <button
+    <component
+      :is="item.url ? 'a' : 'button'"
       v-for="(item, index) in items"
       :key="item.id"
-      type="button"
+      v-bind="cardAttrs(item)"
       class="absolute left-[31vw] top-1/2 cursor-pointer overflow-hidden border-0 bg-neutral-300 p-0 will-change-transform"
       :style="styleOf(index)"
-      @click="go(index)"
+      @click="onCardClick($event, index)"
     >
       <img
         :src="item.image"
@@ -238,6 +254,6 @@ onBeforeUnmount(() => {
         referrerpolicy="no-referrer"
         draggable="false"
       >
-    </button>
+    </component>
   </section>
 </template>

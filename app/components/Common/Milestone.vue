@@ -207,6 +207,8 @@ onBeforeUnmount(() => {
             class="sticky top-header z-50 w-full h-fit md:top-0 flex flex-col items-stretch justify-between gap-2.5 px-8 pt-[23px] pb-5 md:flex-row md:items-start md:gap-8 md:px-16 md:pb-6 md:pt-[96px] md:bg-gradient-to-b md:from-white md:to-transparent"
             :class="[
               isMobileList ? 'bg-gradient-to-b from-bgc-mist from-[88%] to-transparent' : '',
+              // Overview 的圖片會排到這層底下，不能擋住點擊；年份與檢視按鈕各自有 pointer-events-auto
+              activeView === 'overview' ? 'pointer-events-none' : '',
               // List 會從底下捲過，白底要蓋到「List／Overview」那一行以下，年份大字才不會透出來
               activeView === 'overview' ? 'md:from-[50%]' : 'md:from-[90%]',
             ]"
