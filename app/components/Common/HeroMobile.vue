@@ -81,13 +81,12 @@ const scrollPastHero = () => {
             @click="scrollPastHero"
           >
             {{ hero.scrollLabel }}
-            <img
+            <AtomScrollArrow
               :src="asset('/assets/hero/scroll-arrow-sm.svg')"
-              alt=""
               width="12"
               height="4"
-              class="absolute left-1/2 top-full mt-[11px] -translate-x-1/2 animate-scroll-hint motion-reduce:animate-none"
-            >
+              class="mt-[11px]"
+            />
           </button>
           <p class="justify-self-end text-[15px] leading-none">{{ hero.birthday }}</p>
         </div>

@@ -81,13 +81,12 @@ const scrollDown = () => {
           @click="scrollDown"
         >
           {{ scrollLabel }}
-          <img
+          <AtomScrollArrow
             :src="asset('/assets/hero/scroll-arrow.svg')"
-            alt=""
             width="18"
             height="6"
-            class="absolute left-1/2 top-full mt-[9px] -translate-x-1/2 brightness-0 animate-scroll-hint motion-reduce:animate-none"
-          >
+            class="mt-[9px] brightness-0"
+          />
         </button>
         <AtomRevealText>{{ birthday }}</AtomRevealText>
       </div>

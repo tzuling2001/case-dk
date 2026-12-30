@@ -202,13 +202,13 @@ const scrollPastHero = () => {
             @click="scrollPastHero"
           >
             {{ hero.scrollLabel }}
-            <img
+            <!-- 底部列只留 6.5% 的高度，矮畫面要縮小間距，箭頭移到最低點才不會被裁掉 -->
+            <AtomScrollArrow
               :src="asset('/assets/hero/scroll-arrow.svg')"
-              alt=""
               width="18"
               height="6"
-              class="absolute left-1/2 top-full mt-[17px] -translate-x-1/2 animate-scroll-hint motion-reduce:animate-none"
-            >
+              class="mt-[min(17px,calc(6.5svh-12px))]"
+            />
           </AtomButton>
           <p>{{ hero.birthday }}</p>
         </div>

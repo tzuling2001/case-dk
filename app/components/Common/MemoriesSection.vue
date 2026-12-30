@@ -301,15 +301,14 @@ onBeforeUnmount(() => {
           @click="onScrollClick"
         >
           Scroll
-          <img
+          <AtomScrollArrow
             :src="chevronSrc"
-            alt=""
             width="18"
             height="6"
-            class="absolute left-1/2 top-full mt-[17px] -translate-x-1/2 animate-scroll-hint motion-reduce:animate-none"
+            class="mt-[17px]"
             draggable="false"
             aria-hidden="true"
-          >
+          />
         </button>
         <p>1997.02.18</p>
       </div>
