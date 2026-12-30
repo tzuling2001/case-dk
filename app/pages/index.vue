@@ -1,6 +1,6 @@
 <script setup>
 /**
- * 首頁：Hero（含退伍倒數）→ 百葉窗 → 里程碑時間軸 → 百葉窗 → serenade。
+ * 首頁：Hero（含退伍倒數）→ 百葉窗（手機為淡入）→ 里程碑時間軸 → 百葉窗 → serenade。
  * Hero 自帶捲動區間；第一段百葉窗嵌在 milestone 裡，從 Hero 底端到時間軸頂端之間以白色關上，關滿後就是時間軸的背景。
  * 第二段百葉窗嵌在 serenade 裡，從時間軸底端到 serenade 頂端之間關上，關滿後就是 serenade 的背景。
  * serenade 背景是影片：百葉窗用影片第一格（封面）關上，關滿的那一刻在同一層換成影片播放。
@@ -12,6 +12,10 @@ const videos = useHomeVideos()
 const serenadeVideo = computed(() => videos.value.serenade)
 const { app } = useRuntimeConfig()
 const blindImage = computed(() => withBase(app.baseURL, serenadeVideo.value.poster))
+
+// 手機的里程碑不用百葉窗，進入畫面時淡入；區塊比螢幕高很多，用進入的距離判斷而不是比例
+const milestoneRef = ref(null)
+const milestoneEntered = useInView(milestoneRef, { once: true, rootMargin: '0px 0px -20% 0px' })
 
 const serenadeRef = ref(null)
 const { progress: serenadeProgress, inView: serenadeInView } = useScrollProgress(serenadeRef)
@@ -38,12 +42,12 @@ const serenadePreload = computed(() => (mounted.value && serenadeInView.value ? 
     <div class="relative w-full">
       <!-- 與 Hero 尾端重疊：sticky 錨在視窗中線，高度 50vh 讓底邊一路貼齊視窗底 -->
       <!-- top 用 50vh 不用 50%：50% 會隨手機網址列收合改變，與 50vh 的高度對不上，背景會跳 -->
-      <!-- 百葉窗關滿後就是里程碑的底色：手機淺灰、桌面白 -->
-      <div id="milestone" class="relative z-0 w-full [--milestone-bg:theme(colors.bgc.mist)] md:[--milestone-bg:#fff]">
-        <div class="pointer-events-none sticky top-[50vh] -translate-y-1/2 z-[1] h-[50vh] w-full">
+      <!-- 百葉窗關滿後就是里程碑的白底；手機不用百葉窗，底色與 Hero 同為淺灰，只有內容淡入 -->
+      <div id="milestone" ref="milestoneRef" class="relative z-0 w-full bg-bgc-mist md:bg-transparent">
+        <div class="pointer-events-none sticky top-[50vh] hidden -translate-y-1/2 z-[1] h-[50vh] w-full md:block">
           <div class="absolute bottom-0 left-0 h-screen w-full">
             <CommonSectionBlind
-              color="var(--milestone-bg)"
+              color="#fff"
               startTrigger="#home"
               startPosition="bottom bottom"
               endTrigger="#milestone"
@@ -51,7 +55,10 @@ const serenadePreload = computed(() => (mounted.value && serenadeInView.value ? 
             />
           </div>
         </div>
-        <div class="relative mt-[-50vh] z-10">
+        <div
+          class="relative z-10 transition-opacity duration-1000 ease-out motion-reduce:transition-none md:mt-[-50vh] md:opacity-100"
+          :class="milestoneEntered ? 'opacity-100' : 'opacity-0 motion-reduce:opacity-100'"
+        >
           <CommonMilestone class="relative z-0" />
         </div>
       </div>

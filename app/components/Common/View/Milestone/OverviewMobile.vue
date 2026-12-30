@@ -77,7 +77,14 @@ defineExpose({ scrollToYear, scrollToId })
           </p>
 
           <div class="-ml-[22px] flex items-center gap-3">
-            <div class="relative aspect-[196/97] min-w-0 flex-1 overflow-hidden bg-bgc">
+            <component
+              :is="item.url ? 'a' : 'div'"
+              :href="item.url || undefined"
+              :target="item.url ? '_blank' : undefined"
+              :rel="item.url ? 'noopener noreferrer' : undefined"
+              class="relative block aspect-[196/97] min-w-0 flex-1 overflow-hidden bg-bgc"
+              :class="item.url ? 'touch:opacity-60' : ''"
+            >
               <Transition name="fade">
                 <img
                   :key="item.id"
@@ -87,7 +94,7 @@ defineExpose({ scrollToYear, scrollToId })
                   referrerpolicy="no-referrer"
                 >
               </Transition>
-            </div>
+            </component>
             <div class="flex w-20 shrink-0 flex-col gap-3">
               <button
                 type="button"

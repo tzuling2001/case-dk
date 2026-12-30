@@ -101,12 +101,12 @@ onBeforeUnmount(() => {
 
 /*
   進出場；不支援 @starting-style 的瀏覽器會直接出現，不影響使用
-  dialog 的 display／overlay 要撐到面板收完（0.5s）才切換
+  dialog 的 display／overlay 要撐到面板收完（0.35s）才切換
 */
 .mobile-menu {
   transition:
-    display 0.5s allow-discrete,
-    overlay 0.5s allow-discrete;
+    display 0.35s allow-discrete,
+    overlay 0.35s allow-discrete;
 }
 
 /* 收合途中不擋住後面的漢堡鈕與頁面 */
@@ -117,23 +117,23 @@ onBeforeUnmount(() => {
 /* 用裁切而不是位移：黑底看起來一樣是由右往左滑入，但關閉鈕能留在原位 */
 .panel {
   clip-path: inset(0 0 0 100%);
-  transition: clip-path 0.35s ease-in-out 0.15s;
+  transition: clip-path 0.25s ease-in-out 0.1s;
 }
 
 .mobile-menu[open] .panel {
   clip-path: inset(0);
-  transition: clip-path 0.4s ease-out;
+  transition: clip-path 0.15s ease-out;
 }
 
 /* 關閉時內容一起淡出，面板再收回 */
 .fade-item {
   opacity: 0;
-  transition: opacity 0.15s ease-out;
+  transition: opacity 0.1s ease-out;
 }
 
 .mobile-menu[open] .fade-item {
   opacity: 1;
-  transition: opacity 0.4s ease-out calc(0.3s + var(--index) * 0.08s);
+  transition: opacity 0.25s ease-out calc(0.1s + var(--index) * 0.04s);
 }
 
 @starting-style {

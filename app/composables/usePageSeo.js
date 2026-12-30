@@ -42,7 +42,7 @@ export function usePageSeo(input = {}) {
     ? `${siteUrl.replace(/\/$/, '')}${config.app.baseURL || '/'}`
     : ''
   const siteLang = config.public.appDefaultLang || 'zh-Hant'
-  const defaultImage = config.public.appOgImage || '/assets/key-visual.jpg'
+  const defaultImage = config.public.appOgImage || '/assets/og.png'
 
   const resolveAbsoluteUrl = (pathOrUrl) => {
     if (!pathOrUrl) return undefined
