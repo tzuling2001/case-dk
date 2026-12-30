@@ -67,7 +67,7 @@ export default defineNuxtConfig({
       appDesc: siteDescription,
       appDefaultLang: siteLang,
       appUrl: siteUrl,
-      appOgImage: process.env.NUXT_PUBLIC_APP_OG_IMAGE || '/assets/key-visual.jpg',
+      appOgImage: process.env.NUXT_PUBLIC_APP_OG_IMAGE || '/assets/og.png',
       supabaseUrl: process.env.NUXT_PUBLIC_SUPABASE_URL,
       supabaseAnonKey: process.env.NUXT_PUBLIC_SUPABASE_ANON_KEY,
     },
@@ -119,8 +119,10 @@ export default defineNuxtConfig({
         { name: 'color-scheme', content: 'light' },
       ],
       link: [
-        { rel: 'icon', type: 'image/x-icon', href: withBase('/favicon.ico') },
-        { rel: 'apple-touch-icon', href: withBase('/assets/lilies-logo.png') },
+        // 支援 SVG 的瀏覽器用 SVG，其他用 ico；iOS 主畫面只吃 PNG
+        { rel: 'icon', type: 'image/x-icon', href: withBase('/favicon.ico'), sizes: '16x16 32x32 48x48' },
+        { rel: 'icon', type: 'image/svg+xml', href: withBase('/favicon.svg'), sizes: 'any' },
+        { rel: 'apple-touch-icon', href: withBase('/apple-touch-icon.png'), sizes: '180x180' },
         { rel: 'manifest', href: withBase('/site.webmanifest') },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
