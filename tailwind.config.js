@@ -248,12 +248,18 @@ module.exports = {
         'accordion-up': {
           from: { height: 'var(--radix-accordion-content-height)' },
           to: { height: 0 }
+        },
+        // Scroll 按鈕下方的箭頭：往下移再回原位；用 translate 屬性，才不會蓋掉置中用的 transform
+        'scroll-hint': {
+          '0%, 100%': { translate: '0 0' },
+          '50%': { translate: '0 6px' }
         }
       },
       animation: {
         spinner: 'spinner 1s steps(8, end) infinite',
         'accordion-down': 'accordion-down 0.2s ease-out',
-        'accordion-up': 'accordion-up 0.2s ease-out'
+        'accordion-up': 'accordion-up 0.2s ease-out',
+        'scroll-hint': 'scroll-hint 1.6s ease-in-out infinite'
       }
     }
   },
