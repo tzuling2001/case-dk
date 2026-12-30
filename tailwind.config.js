@@ -1,3 +1,4 @@
+const plugin = require('tailwindcss/plugin')
 const animate = require('tailwindcss-animate')
 
 /** @type {import('tailwindcss').Config} */
@@ -30,9 +31,9 @@ module.exports = {
       Noto: ['"Noto Sans TC"', 'sans-serif'],
       serif: ['"Bodoni Moda"', 'Georgia', 'serif'],
       display: ['"Cinzel Decorative"', 'Georgia', 'serif'],
-      // Helvetica Neue 是付費字型，不放檔案：Apple 裝置用系統內建的，其他裝置改用 Inter（Google Fonts）
+      // 前台主要字型；Roboto 由 nuxt.config.ts 從 Google Fonts 載入，各裝置看到的字型一致
       // 韓文要排在 Noto Sans TC 前面：TC 也含部分韓文字，順序反了同一句會混用兩種字型
-      helvetica: ['"Helvetica Neue"', 'Inter', '"Noto Sans KR Hangul"', '"Noto Sans TC"', 'sans-serif']
+      roboto: ['Roboto', '"Noto Sans KR Hangul"', '"Noto Sans TC"', 'sans-serif']
     },
     fontSize: {
       xs: '.75rem',
@@ -256,5 +257,20 @@ module.exports = {
       }
     }
   },
-  plugins: [animate]
+  // Tailwind 未來相容設定：
+  // 僅在裝置支援 hover 時才輸出 hover 規則，避免行動裝置誤觸發 hover 狀態。
+  future: {
+    hoverOnlyWhenSupported: true
+  },
+  // 自訂觸控裝置專用 variant：
+  // - touch: 元件本身在 touch 裝置按下時套用
+  // - group-touch: group 容器在 touch 裝置按下時，套用到子元素
+  // 目的：補齊行動端無 hover 的互動回饋（以 active 取代 hover）
+  plugins: [
+    animate,
+    plugin(function ({ addVariant }) {
+      addVariant('touch', '@media (hover: none) { &:active }')
+      addVariant('group-touch', '@media (hover: none) { :merge(.group):active & }')
+    })
+  ]
 }

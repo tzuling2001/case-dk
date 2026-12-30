@@ -274,7 +274,7 @@ onBeforeUnmount(() => {
   <section
     :id="sectionId"
     ref="section"
-    class="relative min-h-screen bg-white font-helvetica text-black"
+    class="relative min-h-screen bg-white font-roboto text-black"
   >
     <!-- 固定在視窗底部：捲動中收合，停止捲動後再顯示 -->
     <div
@@ -284,20 +284,20 @@ onBeforeUnmount(() => {
       style="background: linear-gradient(to top, #fff 0%, rgba(255,255,255,0.92) 45%, rgba(255,255,255,0.55) 72%, rgba(255,255,255,0) 100%)"
     >
       <div
-        class="flex items-center justify-between px-6 pb-10 font-helvetica font-light text-xs text-black md:px-[4.9%] md:pb-12 md:text-sm"
+        class="flex items-center justify-between px-6 pb-10 font-roboto font-light text-xs text-black md:px-[4.9%] md:pb-12 md:text-sm"
       >
         <p>Dokyeom <br class="md:hidden">Archive</p>
         <NuxtLink
           v-if="showNextLink"
           :to="safeNextTo"
-          class="pointer-events-auto relative flex h-8 min-w-[104px] items-center justify-center rounded-full border border-black px-4 text-xl leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-[37px] md:min-w-[123px] md:text-2xl"
+          class="pointer-events-auto relative flex h-8 min-w-[104px] items-center justify-center rounded-full border border-black px-4 text-xl leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-[37px] md:min-w-[123px] md:text-2xl touch:opacity-60"
         >
           {{ nextLabel }}
         </NuxtLink>
         <button
           v-else
           type="button"
-          class="pointer-events-auto relative flex h-8 w-[104px] items-center justify-center rounded-full border border-black text-xl leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-[37px] md:w-[123px] md:text-2xl"
+          class="pointer-events-auto relative flex h-8 w-[104px] items-center justify-center rounded-full border border-black text-xl leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:h-[37px] md:w-[123px] md:text-2xl touch:opacity-60"
           @click="onScrollClick"
         >
           Scroll
@@ -368,7 +368,7 @@ onBeforeUnmount(() => {
             :href="item.url"
             target="_blank"
             rel="noopener noreferrer"
-            class="block aspect-[264/147] overflow-hidden bg-neutral-200 transition-opacity hover:opacity-80"
+            class="block aspect-[264/147] overflow-hidden bg-neutral-200 transition-opacity hover:opacity-80 touch:opacity-60"
           >
             <img
               v-if="item.image"
@@ -406,7 +406,7 @@ onBeforeUnmount(() => {
           <button
             v-else
             type="button"
-            class="mt-2 flex h-8 items-center justify-center rounded-full border border-black px-5 text-sm font-light leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+            class="mt-2 flex h-8 items-center justify-center rounded-full border border-black px-5 text-sm font-light leading-none touch:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
             @click="requestMore"
           >
             Load more

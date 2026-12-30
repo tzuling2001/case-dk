@@ -6,6 +6,7 @@ const { $gsap: gsap, $ScrollTrigger: ScrollTrigger } = useNuxtApp()
 // ===============================
 const props = defineProps({
   color: { type: String, default: '#111111' },
+  /** 有圖時只用圖，color 不生效 */
   image: { type: String, default: '' },
   stripes: { type: Number, default: 10 },
   startTrigger: { type: String, default: '' },
@@ -19,6 +20,11 @@ const props = defineProps({
 // ===============================
 const zone = ref(null)
 const stripeRefs = ref([])
+
+// 有圖時不墊底色：葉片邊緣落在半個像素上時，底色會從接縫透出一條細線
+const stripeBackground = computed(() =>
+  props.image ? { backgroundImage: `url(${props.image})` } : { backgroundColor: props.color },
+)
 
 let scrollTrigger = null
 
@@ -49,7 +55,11 @@ function applyProgress(value) {
     const botExtra = i < n - 1 ? seamPx * local : 0
     const topInset = `calc(${bandTop + bandH * (1 - local)}% - ${topExtra}px)`
     const bottomInset = `calc(${bandBottom}% - ${botExtra}px)`
-    gsap.set(el, { clipPath: `inset(${topInset} 0 ${bottomInset} 0)` })
+    // 還沒開始關的葉片要真正隱藏：只裁到高度 0 時，邊界若落在半個像素上仍會畫出一條細線
+    gsap.set(el, {
+      clipPath: `inset(${topInset} 0 ${bottomInset} 0)`,
+      visibility: local > 0 ? 'visible' : 'hidden',
+    })
   })
 }
 
@@ -89,13 +99,12 @@ onMounted(() => {
     setupBlindScroll()
     document.fonts?.ready.then(refreshBlind)
   })
+  // 不自己監聽 resize：ScrollTrigger 內建會處理，並忽略手機網址列收合造成的高度變化
   window.addEventListener('load', refreshBlind)
-  window.addEventListener('resize', refreshBlind)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('load', refreshBlind)
-  window.removeEventListener('resize', refreshBlind)
   killScrollTrigger()
 })
 </script>
@@ -107,15 +116,15 @@ onBeforeUnmount(() => {
     class="pointer-events-none relative h-screen w-full overflow-hidden"
     aria-hidden="true"
   >
+    <!-- 預設 invisible，由 applyProgress 的 inline style 打開；不寫進 :style，重新渲染時才不會被蓋回隱藏 -->
     <div
       v-for="n in stripes"
       :key="n"
       :ref="(el) => setStripe(el, n - 1)"
-      class="absolute inset-0 bg-cover bg-center"
+      class="invisible absolute inset-0 bg-cover bg-center"
       :style="{
         zIndex: n,
-        backgroundColor: color,
-        backgroundImage: image ? `url(${image})` : undefined,
+        ...stripeBackground,
       }"
     />
   </div>

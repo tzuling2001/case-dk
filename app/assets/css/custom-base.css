@@ -19,7 +19,7 @@
   }
 
   /*
-   * 只清滑鼠點擊外框；鍵盤 focus-visible 仍可見（WCAG 2.4.7）
+   * 點擊不顯示外框，用 Tab 移動時才顯示；觸控裝置一律不顯示
    */
   *:focus:not(:focus-visible) {
     outline: none;
@@ -27,5 +27,15 @@
 
   *:focus-visible {
     @apply outline outline-2 outline-offset-2;
+  }
+
+  /*
+   * iOS Safari 會把 dialog 開啟時的自動 focus（例如手機選單的關閉鈕）也當成 focus-visible
+   * !important：要蓋過元件上的 focus-visible:outline
+   */
+  @media (hover: none) {
+    *:focus-visible {
+      outline: none !important;
+    }
   }
 }

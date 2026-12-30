@@ -18,7 +18,7 @@ const LINKS = [
 </script>
 
 <template>
-  <section class="relative isolate flex h-svh min-h-[520px] flex-col bg-bgc-mist px-8 font-helvetica text-black md:block md:bg-white md:px-0">
+  <section class="relative isolate flex h-svh min-h-[520px] flex-col bg-bgc-mist px-8 font-roboto text-black md:block md:bg-white md:px-0">
     <CommonPhotoStack v-if="stackImages.length" :images="stackImages" />
     <div class="h-header shrink-0 md:hidden" aria-hidden="true" />
 
@@ -49,7 +49,7 @@ const LINKS = [
         >
           <NuxtLink
             :to="link.to"
-            class="flex h-12 items-center gap-4 text-[19px] leading-none transition-opacity hover:opacity-60 md:-my-3 md:h-auto md:py-3 md:text-sm"
+            class="flex h-12 items-center gap-4 text-[19px] leading-none transition-opacity hover:opacity-60 touch:opacity-60 md:-my-3 md:h-auto md:py-3 md:text-sm"
           >
             <AtomRevealText class="flex items-center gap-4" :delay="0.35 + index * 0.1">
               <span class="hidden size-1 shrink-0 bg-current md:block" aria-hidden="true" />

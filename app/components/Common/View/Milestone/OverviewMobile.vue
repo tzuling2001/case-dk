@@ -91,7 +91,7 @@ defineExpose({ scrollToYear, scrollToId })
             <div class="flex w-20 shrink-0 flex-col gap-3">
               <button
                 type="button"
-                class="relative h-6 rounded-full border border-black bg-black text-[15px] font-light leading-none text-white after:absolute after:-inset-x-2 after:-inset-y-1.5"
+                class="relative h-6 rounded-full border border-black bg-black text-[15px] font-light leading-none text-white after:absolute after:-inset-x-2 after:-inset-y-1.5 touch:opacity-60"
                 @click="emit('list')"
               >
                 LIST
@@ -100,7 +100,7 @@ defineExpose({ scrollToYear, scrollToId })
                 v-if="skipTo"
                 type="button"
                 aria-label="快速跳轉至指定里程碑"
-                class="relative h-6 rounded-full border border-black text-[15px] font-light leading-none after:absolute after:-inset-x-2 after:-inset-y-1.5"
+                class="relative h-6 rounded-full border border-black text-[15px] font-light leading-none after:absolute after:-inset-x-2 after:-inset-y-1.5 touch:opacity-60"
                 @click="scrollToId(skipTo)"
               >
                 SKIP

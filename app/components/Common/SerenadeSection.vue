@@ -8,7 +8,7 @@ const { hero } = homeData
 </script>
 
 <template>
-  <div class="relative flex flex-col z-10 w-full px-8 md:px-16 font-helvetica font-light text-white min-h-screen pb-10 pt-4 md:pt-[73px]">
+  <div class="relative flex flex-col z-10 w-full px-8 md:px-16 font-roboto font-light text-white min-h-screen pb-10 pt-4 md:pt-[73px]">
     <!-- 撐出固定 Header 的高度；padding-top 只對應設計稿間距（桌面標題 top 145 − 72＝73，手機 16） -->
     <div class="h-header shrink-0" aria-hidden="true" />
     <h2
@@ -23,12 +23,7 @@ const { hero } = homeData
     <!-- 手機改由下方的 CommonSiteCredits 顯示 -->
     <div class="hidden w-full items-center justify-between pt-10 text-sm md:flex">
       <p>{{ hero.archive }}</p>
-      <NuxtLink
-        to="/live-recap"
-        class="pointer-events-auto relative flex h-8 w-[104px] items-center justify-center rounded-full border border-white text-xl leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:h-[37px] md:w-[123px] md:text-2xl"
-      >
-        Live Recap
-      </NuxtLink>
+      <AtomButton to="/live-recap" size="sm">Live Recap</AtomButton>
       <p>{{ hero.birthday }}</p>
     </div>
   </div>

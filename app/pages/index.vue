@@ -37,9 +37,10 @@ const serenadePreload = computed(() => (mounted.value && serenadeInView.value ? 
 
     <div class="relative w-full">
       <!-- 與 Hero 尾端重疊：sticky 錨在視窗中線，高度 50vh 讓底邊一路貼齊視窗底 -->
+      <!-- top 用 50vh 不用 50%：50% 會隨手機網址列收合改變，與 50vh 的高度對不上，背景會跳 -->
       <!-- 百葉窗關滿後就是里程碑的底色：手機淺灰、桌面白 -->
       <div id="milestone" class="relative z-0 w-full [--milestone-bg:theme(colors.bgc.mist)] md:[--milestone-bg:#fff]">
-        <div class="pointer-events-none sticky top-1/2 -translate-y-1/2 z-[1] h-[50vh] w-full">
+        <div class="pointer-events-none sticky top-[50vh] -translate-y-1/2 z-[1] h-[50vh] w-full">
           <div class="absolute bottom-0 left-0 h-screen w-full">
             <CommonSectionBlind
               color="var(--milestone-bg)"
@@ -57,10 +58,9 @@ const serenadePreload = computed(() => (mounted.value && serenadeInView.value ? 
 
       <!-- 與 timeline-main 尾端重疊：sticky 錨在視窗中線，高度 50vh 讓底邊一路貼齊視窗底 -->
       <div id="serenade" ref="serenadeRef" class="relative z-40 w-full">
-        <div class="pointer-events-none sticky top-1/2 z-[1] h-[50vh] w-full">
+        <div class="pointer-events-none sticky top-[50vh] z-[1] h-[50vh] w-full">
           <div class="absolute bottom-0 left-0 h-screen w-full">
             <CommonSectionBlind
-              color="#3b82f6"
               :image="blindImage"
               startTrigger="#milestone"
               startPosition="bottom bottom"

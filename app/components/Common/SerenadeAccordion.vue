@@ -186,6 +186,7 @@ function revealIncoming(src) {
 
 function toggle(index) {
   resetMobilePlayer()
+  if (isMobile.value && openIndex.value === index) easeCollapse(index)
   openIndex.value = openIndex.value === index ? -1 : index
 
   revealId += 1
@@ -309,6 +310,17 @@ const holdHeight = () => {
   const root = rootEl.value
   if (root && !root.style.minHeight) root.style.minHeight = `${root.getBoundingClientRect().height}px`
 }
+/** 收合分類的時間（ms），與面板的 duration-500 一致 */
+const PANEL_MS = 500
+// 收合分類也會讓整頁變短；面板是一開始就快速收起，改由最小高度平緩遞減，靠近頁尾時才不會突然被拉回
+const easeCollapse = (index) => {
+  const root = rootEl.value
+  const panel = root?.querySelector(`#${panelId(index)}`)
+  if (!panel || reducedMotion.value) return
+  const from = root.getBoundingClientRect().height
+  const to = from - panel.getBoundingClientRect().height
+  root.animate([{ minHeight: `${from}px` }, { minHeight: `${to}px` }], { duration: PANEL_MS, easing: 'ease-in-out' })
+}
 const releaseHeight = () => {
   if (rootEl.value) rootEl.value.style.minHeight = ''
 }
@@ -416,7 +428,7 @@ onUnmounted(() => {
   <section
     ref="rootEl"
     aria-labelledby="serenade-title"
-    class="relative w-full isolate flex flex-col font-helvetica font-light text-white"
+    class="relative w-full isolate flex flex-col font-roboto font-light text-white"
   >
     <div class="grid w-full grid-cols-1 gap-10 md:grid-cols-12 md:gap-[clamp(24px,3.6vw,42px)]">
       <!-- 左欄：分類清單 -->
@@ -433,7 +445,7 @@ onUnmounted(() => {
               <!-- after 把點擊範圍撐滿整列（含底線上方的留白） -->
               <button
                 type="button"
-                class="flex w-full scroll-mt-[calc(theme(spacing.header)+16px)] items-center justify-between gap-4 text-left transition-opacity after:absolute after:inset-0 hover:opacity-70"
+                class="flex w-full scroll-mt-[calc(theme(spacing.header)+16px)] items-center justify-between gap-4 text-left transition-opacity after:absolute after:inset-0 hover:opacity-70 touch:opacity-60"
                 :aria-expanded="openIndex === index"
                 :aria-controls="panelId(index)"
                 @click="toggle(index)"
@@ -474,7 +486,7 @@ onUnmounted(() => {
                   <component
                     :is="isExternalRow(episode) ? 'a' : 'button'"
                     v-bind="episodeAttrs(episode)"
-                    class="-mx-8 flex h-[34px] scroll-mt-[calc(theme(spacing.header)+16px)] w-[calc(100%+4rem)] items-center px-8 text-xl leading-[1.15] transition-colors md:mx-0 md:h-auto md:w-auto md:items-start md:px-0 md:text-[clamp(16px,1.72vw,20px)] md:transition-opacity md:hover:opacity-70"
+                    class="-mx-8 flex h-[34px] scroll-mt-[calc(theme(spacing.header)+16px)] w-[calc(100%+4rem)] items-center px-8 text-xl leading-[1.15] transition-colors md:mx-0 md:h-auto md:w-auto md:items-start md:px-0 md:text-[clamp(16px,1.72vw,20px)] md:transition-opacity md:hover:opacity-70 touch:opacity-60"
                     :class="isCurrentEpisode(episode)
                       ? 'bg-bgc text-black md:bg-transparent md:text-white md:underline'
                       : 'md:opacity-70'"

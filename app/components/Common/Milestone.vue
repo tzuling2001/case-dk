@@ -192,7 +192,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div ref="root" class="relative w-full bg-bgc-mist font-helvetica text-black md:bg-transparent">
+    <div ref="root" class="relative w-full bg-bgc-mist font-roboto text-black md:bg-transparent">
         <!-- 手機版區塊頂端的粗線；不佔高度，sticky 的計算才不會多出一段 -->
         <div class="absolute inset-x-8 top-0 z-[51] h-[3px] bg-black md:hidden" aria-hidden="true" />
         <!-- 手機版 List：chrome 釘在 Header 下方，用底色蓋住 Header 那一條，清單才不會從後面透出來 -->
@@ -245,7 +245,7 @@ onBeforeUnmount(() => {
                     v-for="label in views"
                     :key="label"
                     type="button"
-                    class="inline-flex items-center gap-2.5 transition-opacity hover:opacity-60"
+                    class="inline-flex items-center gap-2.5 transition-opacity hover:opacity-60 touch:opacity-60"
                     :aria-current="activeView === label ? 'page' : undefined"
                     :class="activeView === label ? 'opacity-100' : 'opacity-40'"
                     @click="selectView(label)"

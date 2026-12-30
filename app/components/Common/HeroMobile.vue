@@ -47,7 +47,7 @@ const scrollPastHero = () => {
   <section
     ref="sectionRef"
     aria-label="Until the Lilies Bloom"
-    class="bg-bgc-mist font-helvetica font-light text-black"
+    class="bg-bgc-mist font-roboto font-light text-black"
   >
     <div ref="videoRef" class="relative aspect-[360/359] max-h-svh w-full overflow-hidden text-white">
       <CommonBackgroundVideo
@@ -71,13 +71,13 @@ const scrollPastHero = () => {
             :href="social.instagram"
             target="_blank"
             rel="noopener noreferrer"
-            class="justify-self-start py-1 text-xs"
+            class="justify-self-start py-1 text-xs touch:opacity-60"
           >
             {{ social.title }}
           </a>
           <button
             type="button"
-            class="relative col-start-2 flex h-[25px] w-[84px] items-center justify-center rounded-full border border-white text-base leading-none after:absolute after:-inset-2.5"
+            class="relative col-start-2 flex h-[25px] w-[84px] items-center justify-center rounded-full border border-white text-base leading-none after:absolute after:-inset-2.5 touch:opacity-60"
             @click="scrollPastHero"
           >
             {{ hero.scrollLabel }}

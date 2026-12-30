@@ -273,23 +273,23 @@ onBeforeUnmount(() => {
 <template>
   <div
     ref="root"
-    class="relative min-h-screen w-full bg-white font-helvetica text-black pt-[72px]"
+    class="relative min-h-screen w-full bg-white font-roboto text-black pt-[72px]"
   >
     <!-- skip to：sticky 不擋列表；底部熱區接 hover，面板再滑上來 -->
     <div
       class="group pointer-events-none sticky top-0 z-50 h-screen w-full"
     >
-      <!-- 底部熱區：面板藏在畫面外時仍要接得到 hover -->
+      <!-- 底部熱區：面板藏在畫面外時仍要接得到 hover；面板不用 group-hover:，觸控裝置才能點熱區叫出來 -->
       <div
         class="pointer-events-auto absolute inset-x-0 bottom-0 h-24"
         aria-hidden="true"
       />
-      <div class="pointer-events-auto absolute inset-x-0 bottom-0 w-full bg-gradient-to-t from-white from-70% to-transparent transition-transform duration-300 ease-out translate-y-full group-hover:translate-y-0">
+      <div class="pointer-events-auto absolute inset-x-0 bottom-0 w-full bg-gradient-to-t from-white from-70% to-transparent transition-transform duration-300 ease-out translate-y-full [.group:hover_&]:translate-y-0">
         <div class="mx-6 flex items-center justify-between pb-[52px] text-xs md:mx-[4.9%] md:pb-[6.5svh] md:text-sm">
           <p>{{ archive }}</p>
           <button
             type="button"
-            class="relative flex transition-all duration-500 h-8 w-[104px] items-center justify-center rounded-full border border-black bg-white text-xl leading-none md:h-[37px] md:w-[123px] md:text-2xl hover:bg-black hover:text-white"
+            class="relative flex transition-all duration-500 h-8 w-[104px] items-center justify-center rounded-full border border-black bg-white text-xl leading-none md:h-[37px] md:w-[123px] md:text-2xl hover:bg-black hover:text-white touch:opacity-60"
             aria-label="快速跳轉至指定里程碑"
             @click="selectSkipTo"
           >

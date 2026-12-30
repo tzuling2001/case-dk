@@ -9,7 +9,7 @@ const { credits } = homeData
 </script>
 
 <template>
-  <footer class="bg-black px-8 pb-4 pt-[17px] font-helvetica font-light text-white">
+  <footer class="bg-black px-8 pb-4 pt-[17px] font-roboto font-light text-white">
     <dl class="grid grid-cols-[111px_1fr] text-[10px] leading-3">
       <div v-for="role in credits.roles" :key="role.title">
         <dt>{{ role.title }}</dt>

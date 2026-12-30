@@ -97,7 +97,7 @@ const scrollPastHero = () => {
   >
     <div
       ref="stageRef"
-      class="sticky top-0 h-svh overflow-hidden bg-white font-helvetica font-light"
+      class="sticky top-0 h-svh overflow-hidden bg-white font-roboto font-light"
     >
       <!-- 卡片列：第一張是背景影片；包在 z-0 容器裡，卡片再多 z-index 也不會蓋過文字層 -->
       <div class="absolute inset-0 z-0">
@@ -196,9 +196,8 @@ const scrollPastHero = () => {
           class="absolute inset-x-[4.9%] bottom-[6.5%] flex items-center justify-between text-sm"
         >
           <p>{{ hero.archive }}</p>
-          <button
-            type="button"
-            class="pointer-events-auto relative flex h-[37px] w-[123px] items-center justify-center rounded-full border border-white text-2xl leading-none"
+          <AtomButton
+            class="pointer-events-auto"
             :style="fadeStyle(frame.chrome)"
             @click="scrollPastHero"
           >
@@ -210,7 +209,7 @@ const scrollPastHero = () => {
               height="6"
               class="absolute left-1/2 top-full mt-[17px] -translate-x-1/2"
             >
-          </button>
+          </AtomButton>
           <p>{{ hero.birthday }}</p>
         </div>
       </div>
