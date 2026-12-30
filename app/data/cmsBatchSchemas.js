@@ -30,6 +30,18 @@ export const cmsBatchSchemas = {
       { key: 'thumb', label: '封面圖', type: 'string', required: false, note: '圖片網址；批次匯入時沒有圖檔就留空字串，之後再到 CMS 手動上傳', example: '' },
     ],
   },
+  inside_seventeen: {
+    title: 'INSIDE SEVENTEEN',
+    table: 'inside_seventeen',
+    note: '前台 /inside-seventeen 區塊的影片資料。',
+    fields: [
+      { key: 'date', label: '日期', type: 'string', required: true, note: '格式 YYYY-MM-DD', example: '2025-12-14' },
+      { key: 'title', label: '名稱', type: 'string', required: true, note: '影片標題', example: 'Die With A Smile' },
+      { key: 'original', label: 'Tag', type: 'string', required: false, note: '純文字備註欄', example: 'Lady Gaga & Bruno Mars · with Seungkwan' },
+      { key: 'url', label: '影片連結', type: 'string', required: false, note: 'YouTube 影片網址', example: 'https://www.youtube.com/watch?v=04GSqsX0S50' },
+      { key: 'thumb', label: '封面圖', type: 'string', required: false, note: '圖片網址；批次匯入時沒有圖檔就留空字串，之後再到 CMS 手動上傳', example: '' },
+    ],
+  },
   live_recaps: {
     title: '直播回顧',
     table: 'live_recaps',
