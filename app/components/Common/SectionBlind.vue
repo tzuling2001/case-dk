@@ -6,6 +6,7 @@ const { $gsap: gsap, $ScrollTrigger: ScrollTrigger } = useNuxtApp()
 // ===============================
 const props = defineProps({
   color: { type: String, default: '#111111' },
+  /** 有圖時只用圖，color 不生效 */
   image: { type: String, default: '' },
   stripes: { type: Number, default: 10 },
   startTrigger: { type: String, default: '' },
@@ -19,6 +20,11 @@ const props = defineProps({
 // ===============================
 const zone = ref(null)
 const stripeRefs = ref([])
+
+// 有圖時不墊底色：葉片邊緣落在半個像素上時，底色會從接縫透出一條細線
+const stripeBackground = computed(() =>
+  props.image ? { backgroundImage: `url(${props.image})` } : { backgroundColor: props.color },
+)
 
 let scrollTrigger = null
 
@@ -119,8 +125,7 @@ onBeforeUnmount(() => {
       class="invisible absolute inset-0 bg-cover bg-center"
       :style="{
         zIndex: n,
-        backgroundColor: color,
-        backgroundImage: image ? `url(${image})` : undefined,
+        ...stripeBackground,
       }"
     />
   </div>

@@ -60,7 +60,6 @@ const serenadePreload = computed(() => (mounted.value && serenadeInView.value ? 
         <div class="pointer-events-none sticky top-1/2 z-[1] h-[50vh] w-full">
           <div class="absolute bottom-0 left-0 h-screen w-full">
             <CommonSectionBlind
-              color="#3b82f6"
               :image="blindImage"
               startTrigger="#milestone"
               startPosition="bottom bottom"
