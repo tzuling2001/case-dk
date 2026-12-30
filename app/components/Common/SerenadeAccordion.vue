@@ -186,6 +186,7 @@ function revealIncoming(src) {
 
 function toggle(index) {
   resetMobilePlayer()
+  if (isMobile.value && openIndex.value === index) easeCollapse(index)
   openIndex.value = openIndex.value === index ? -1 : index
 
   revealId += 1
@@ -308,6 +309,17 @@ async function animateHeight(element, duration, target) {
 const holdHeight = () => {
   const root = rootEl.value
   if (root && !root.style.minHeight) root.style.minHeight = `${root.getBoundingClientRect().height}px`
+}
+/** 收合分類的時間（ms），與面板的 duration-500 一致 */
+const PANEL_MS = 500
+// 收合分類也會讓整頁變短；面板是一開始就快速收起，改由最小高度平緩遞減，靠近頁尾時才不會突然被拉回
+const easeCollapse = (index) => {
+  const root = rootEl.value
+  const panel = root?.querySelector(`#${panelId(index)}`)
+  if (!panel || reducedMotion.value) return
+  const from = root.getBoundingClientRect().height
+  const to = from - panel.getBoundingClientRect().height
+  root.animate([{ minHeight: `${from}px` }, { minHeight: `${to}px` }], { duration: PANEL_MS, easing: 'ease-in-out' })
 }
 const releaseHeight = () => {
   if (rootEl.value) rootEl.value.style.minHeight = ''

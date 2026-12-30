@@ -99,13 +99,12 @@ onMounted(() => {
     setupBlindScroll()
     document.fonts?.ready.then(refreshBlind)
   })
+  // 不自己監聽 resize：ScrollTrigger 內建會處理，並忽略手機網址列收合造成的高度變化
   window.addEventListener('load', refreshBlind)
-  window.addEventListener('resize', refreshBlind)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('load', refreshBlind)
-  window.removeEventListener('resize', refreshBlind)
   killScrollTrigger()
 })
 </script>
